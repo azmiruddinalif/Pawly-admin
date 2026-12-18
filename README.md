@@ -20,7 +20,7 @@ Built against the admin designs:
 
 ```bash
 npm install
-cp .env.example .env.local   # optional
+# optional: create .env.local with the variables listed under "Backend"
 npm run dev                  # http://localhost:3000
 ```
 
