@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Eye, EyeOff, Info, LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -13,6 +14,7 @@ import { enableTwoFactor, getTwoFactorStatus, verifyTwoFactor } from "@/lib/api/
 import { getSession, isAdminUser, sessionFromTokens, setSession, withAccessToken } from "@/lib/auth/session";
 import { useSession } from "@/lib/auth/use-session";
 import { credentialsSchema, type Credentials } from "@/lib/validation/auth";
+import type { PanelVariant } from "@/components/shell/sidebar";
 import { BackupCodesStep, CodeStep, SetupStep, type VerifyInput } from "./two-factor-steps";
 
 const ENDED: Record<string, string> = {
@@ -21,8 +23,8 @@ const ENDED: Record<string, string> = {
 };
 
 /** Where to go after signing in: the page that sent the admin here, if any. */
-function safeNext(next: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+function safeNext(next: string | null, fallback: string) {
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -30,14 +32,20 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /**
  * Admin sign-in: email and password (`POST /auth/login`), then two-step
  * verification. Admins without 2FA set it up here on their first sign-in.
+ * The `super` variant signs in to the Super admin console and turns away every other role.
  */
-export function SignInForm() {
+export function SignInForm({ variant = "admin" }: { variant?: PanelVariant }) {
   const params = useSearchParams();
-  const next = safeNext(params.get("next"));
+  const superOnly = variant === "super";
+  const next = safeNext(params.get("next"), superOnly ? "/super-admin" : "/dashboard");
   const ended = ENDED[params.get("reason") ?? ""];
   return (
     <div className="w-full max-w-[420px] rounded-pw-xl border border-pw-border-subtle bg-pw-bg-surface p-7 shadow-pw-2">
-      {USE_SAMPLE_DATA ? <SampleFlow next={next} /> : <LiveFlow next={next} ended={ended} />}
+      {USE_SAMPLE_DATA ? (
+        <SampleFlow next={next} superOnly={superOnly} />
+      ) : (
+        <LiveFlow next={next} ended={ended} superOnly={superOnly} />
+      )}
     </div>
   );
 }
@@ -50,7 +58,7 @@ function Working({ children }: { children: React.ReactNode }) {
   );
 }
 
-function LiveFlow({ next, ended }: { next: string; ended?: string }) {
+function LiveFlow({ next, ended, superOnly }: { next: string; ended?: string; superOnly: boolean }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const session = useSession();
@@ -120,7 +128,7 @@ function LiveFlow({ next, ended }: { next: string; ended?: string }) {
   // so leaving them set would show them again after the next sign-out.
   if (backupCodes) return <BackupCodesStep codes={backupCodes} onDone={() => setBackupCodes(null)} />;
   if (complete) return <Working>Signing you in…</Working>;
-  if (!session) return <CredentialsStep notice={notice ?? ended} />;
+  if (!session) return <CredentialsStep notice={notice ?? ended} superOnly={superOnly} />;
 
   const email = session.user.email ?? session.user.username ?? "Your account";
   if (status.isPending || status.data === null) return <Working>Checking two-step verification…</Working>;
@@ -146,10 +154,10 @@ function LiveFlow({ next, ended }: { next: string; ended?: string }) {
 }
 
 /** The prototype's two steps, with no API: any code works. */
-function SampleFlow({ next }: { next: string }) {
+function SampleFlow({ next, superOnly }: { next: string; superOnly: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState<string | null>(null);
-  if (email === null) return <CredentialsStep onSampleDone={setEmail} />;
+  if (email === null) return <CredentialsStep onSampleDone={setEmail} superOnly={superOnly} />;
   return (
     <CodeStep
       email={email}
@@ -162,7 +170,7 @@ function SampleFlow({ next }: { next: string }) {
   );
 }
 
-async function signIn(values: Credentials): Promise<string | null> {
+async function signIn(values: Credentials, superOnly: boolean): Promise<string | null> {
   let result;
   try {
     result = await api.POST("/api/v1/auth/login", {
@@ -183,11 +191,24 @@ async function signIn(values: Credentials): Promise<string | null> {
     await signOut();
     return "This account doesn’t have admin access. Ask a Super admin to add you to the team.";
   }
+  if (superOnly && !session.user.roles.includes("SUPER_ADMIN")) {
+    setSession(session);
+    await signOut();
+    return "Only Super admins can sign in here. Use the admin sign-in for your role.";
+  }
   setSession(session);
   return null;
 }
 
-function CredentialsStep({ notice, onSampleDone }: { notice?: string | null; onSampleDone?: (email: string) => void }) {
+function CredentialsStep({
+  notice,
+  onSampleDone,
+  superOnly,
+}: {
+  notice?: string | null;
+  onSampleDone?: (email: string) => void;
+  superOnly: boolean;
+}) {
   const [showPassword, setShowPassword] = useState(false);
   const {
     setError,
@@ -212,15 +233,27 @@ function CredentialsStep({ notice, onSampleDone }: { notice?: string | null; onS
           return;
         }
         // On success the session appears and the flow moves to step 2 by itself.
-        const problem = await signIn(values);
+        const problem = await signIn(values, superOnly);
         if (problem) setError("root", { message: problem });
       })}
       className="flex flex-col"
     >
       <p className="eyebrow">Step 1 of 2</p>
-      <h1 className="mt-1 font-display text-[30px] leading-9 font-bold tracking-[-0.02em]">Sign in</h1>
+      <h1 className="mt-1 font-display text-[30px] leading-9 font-bold tracking-[-0.02em]">
+        {superOnly ? "Super admin sign-in" : "Sign in"}
+      </h1>
       <p className="mt-2 text-[15px] leading-[22px] text-pw-text-secondary">
-        Use your Pawly work email. Admin access is only given by a Super admin.
+        {superOnly ? (
+          <>
+            Only Super admins can sign in here. Other staff use the{" "}
+            <Link href="/sign-in" className="font-semibold text-pw-text-link hover:underline">
+              admin sign-in
+            </Link>
+            .
+          </>
+        ) : (
+          "Use your Pawly work email. Admin access is only given by a Super admin."
+        )}
       </p>
 
       {notice && !errors.root && (

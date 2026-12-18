@@ -22,7 +22,7 @@ export function usePermissions() {
       userId,
       isSuperAdmin: list.includes("SUPER_ADMIN"),
       can: (p: Permission) => permissions.has(p),
-      access: (pathname: string) => accessTo(pathname, permissions, list),
+      access: (pathname: string) => accessTo(pathname, permissions),
     };
   }, [key, userId]);
 }

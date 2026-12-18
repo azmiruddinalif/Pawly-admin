@@ -7,10 +7,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { teamQuery } from "@/lib/api/team";
 import { usePermissions } from "@/lib/auth/use-permissions";
-import { AddMemberDialog } from "./add-member-dialog";
-import { PermissionMatrix } from "./permission-matrix";
-import { SessionsCard } from "./sessions-card";
-import { TeamCard } from "./team-card";
+import { AddMemberDialog } from "@/components/team/add-member-dialog";
+import { PermissionMatrix } from "@/components/team/permission-matrix";
+import { SessionsCard } from "@/components/team/sessions-card";
+import { TeamCard } from "@/components/team/team-card";
 
 /** Roles and settings: the team, what each role can do, and sign-in rules. */
 export function SettingsScreen() {

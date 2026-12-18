@@ -80,7 +80,7 @@ function findingsFor(team: AdminUser[], now: number, lockouts: number): Finding[
         id: "low-codes",
         tone: "care",
         title: `${low.length} running out of backup codes`,
-        detail: "Two or fewer left. They can make new ones in Settings → Sign-in rules.",
+        detail: "Two or fewer left. They can make new ones under Sign-in and security.",
         people: low.map(personName),
       });
   }
@@ -180,7 +180,7 @@ const findingIcon = (tone: Tone) =>
   );
 
 /** Super admin control centre: the team's access, what needs attention, and recent sensitive actions. */
-export function SuperAdminScreen({ checkedAt }: { checkedAt: React.ReactNode }) {
+export function OverviewScreen({ checkedAt }: { checkedAt: React.ReactNode }) {
   const team = useQuery(teamQuery());
   const audit = useQuery({
     queryKey: ["admin", "super-admin", "audit-7d"],
@@ -223,8 +223,8 @@ export function SuperAdminScreen({ checkedAt }: { checkedAt: React.ReactNode }) 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-2.5 font-display text-[30px] leading-9 font-bold tracking-[-0.015em]">
-            Super admin
-            <Badge tone="ai">Only you and other Super admins</Badge>
+            Overview
+            <Badge tone="ai">Super admins only</Badge>
           </h1>
           <p className="mt-1 text-[15px] text-pw-text-secondary">
             Who has access to Pawly Admin, what needs your attention, and the last 7 days of sensitive changes.
@@ -232,13 +232,13 @@ export function SuperAdminScreen({ checkedAt }: { checkedAt: React.ReactNode }) 
         </div>
         <div className="flex items-center gap-2">
           <Link
-            href="/audit-log"
+            href="/super-admin/audit-log"
             className="inline-flex h-10 items-center gap-2 rounded-pw-sm border border-pw-brand-hairline-strong bg-pw-bg-surface px-4 text-[14px] font-semibold hover:bg-pw-bg-sunken"
           >
             <List className="size-4" aria-hidden /> Audit log
           </Link>
           <Link
-            href="/settings"
+            href="/super-admin/team"
             className="inline-flex h-10 items-center gap-2 rounded-pw-sm bg-pw-action-primary-bg px-4 text-[14px] font-semibold text-pw-action-primary-fg hover:bg-pw-brand-pine"
           >
             <Settings className="size-4" aria-hidden /> Manage team
@@ -306,7 +306,7 @@ export function SuperAdminScreen({ checkedAt }: { checkedAt: React.ReactNode }) 
               ))}
             </ul>
           )}
-          <CardLink href="/settings">Open the team</CardLink>
+          <CardLink href="/super-admin/team">Open the team</CardLink>
         </Card>
 
         <Card className="flex flex-col">
@@ -338,7 +338,7 @@ export function SuperAdminScreen({ checkedAt }: { checkedAt: React.ReactNode }) 
               })}
             </ul>
           )}
-          <CardLink href="/settings">Roles and permissions</CardLink>
+          <CardLink href="/super-admin/permissions">Roles and permissions</CardLink>
         </Card>
       </div>
 
@@ -380,7 +380,7 @@ export function SuperAdminScreen({ checkedAt }: { checkedAt: React.ReactNode }) 
               })}
             </ul>
           )}
-          <CardLink href="/audit-log">Open the audit log</CardLink>
+          <CardLink href="/super-admin/audit-log">Open the audit log</CardLink>
         </Card>
 
         {USE_SAMPLE_DATA ? (

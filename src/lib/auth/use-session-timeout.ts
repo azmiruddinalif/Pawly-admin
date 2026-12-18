@@ -11,7 +11,7 @@ const EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
  * Ends the session after 30 minutes without activity, or 12 hours after
  * signing in, and sends the admin to sign in again with the reason.
  */
-export function useSessionTimeout(enabled: boolean) {
+export function useSessionTimeout(enabled: boolean, signInPath = "/sign-in") {
   const router = useRouter();
   useEffect(() => {
     if (!enabled) return;
@@ -32,7 +32,7 @@ export function useSessionTimeout(enabled: boolean) {
       const reason = sessionEndReason(session);
       if (!reason) return;
       await signOut();
-      router.replace(`/sign-in?reason=${reason}`);
+      router.replace(`${signInPath}?reason=${reason}`);
     };
     EVENTS.forEach((e) => window.addEventListener(e, onActivity, { passive: true }));
     const onVisible = () => document.visibilityState === "visible" && void check();
@@ -44,5 +44,5 @@ export function useSessionTimeout(enabled: boolean) {
       document.removeEventListener("visibilitychange", onVisible);
       window.clearInterval(timer);
     };
-  }, [enabled, router]);
+  }, [enabled, router, signInPath]);
 }

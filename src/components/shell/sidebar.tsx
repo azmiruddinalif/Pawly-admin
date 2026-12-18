@@ -1,14 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Lock, LogOut } from "lucide-react";
+import { ArrowLeftRight, Lock, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { AdminLogo } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/avatar";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { navigation, type NavItem } from "@/config/navigation";
+import { isActive, navigation, superNavigation, type NavItem } from "@/config/navigation";
 import { signOut, USE_SAMPLE_DATA } from "@/lib/api/client";
 import { overviewQuery, type Overview } from "@/lib/api/queries";
 import { useCurrentAdmin } from "@/lib/auth/current-admin";
@@ -31,16 +31,19 @@ function badgeFor(item: NavItem, overview: Overview | undefined) {
   return count ? count : undefined;
 }
 
-export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+export type PanelVariant = "admin" | "super";
+
+export function Sidebar({ onNavigate, variant = "admin" }: { onNavigate?: () => void; variant?: PanelVariant }) {
+  const inConsole = variant === "super";
   const pathname = usePathname();
   const router = useRouter();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const admin = useCurrentAdmin();
-  const { access, can } = usePermissions();
+  const { access, can, isSuperAdmin } = usePermissions();
   const session = useSession();
   // Queue counts come from analytics; roles without it just don't get badges.
-  const { data: overview } = useQuery({ ...overviewQuery(), enabled: !USE_SAMPLE_DATA && can("analytics:read") });
-  const sections = navigation
+  const { data: overview } = useQuery({ ...overviewQuery(), enabled: !inConsole && !USE_SAMPLE_DATA && can("analytics:read") });
+  const sections = (inConsole ? superNavigation : navigation)
     .map((section) => ({ ...section, items: section.items.filter((item) => access(item.href) !== "none") }))
     .filter((section) => section.items.length > 0);
   const twoFactorNote = USE_SAMPLE_DATA
@@ -54,12 +57,16 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col bg-pw-brand-pine-ink text-pw-brand-frost">
       <div className="px-5 pt-5 pb-3">
-        <Link href="/dashboard" onClick={onNavigate} aria-label="Pawly Admin dashboard">
-          <AdminLogo />
+        <Link
+          href={inConsole ? "/super-admin" : "/dashboard"}
+          onClick={onNavigate}
+          aria-label={inConsole ? "Super admin overview" : "Pawly Admin dashboard"}
+        >
+          <AdminLogo superAdmin={inConsole} />
         </Link>
       </div>
 
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:thin] [scrollbar-color:var(--color-pw-brand-pine-line)_transparent]">
+      <nav aria-label={inConsole ? "Super admin" : "Main"} className="flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:thin] [scrollbar-color:var(--color-pw-brand-pine-line)_transparent]">
         {sections.map((section) => (
           <div key={section.label} className="mt-2.5 first:mt-0">
             <p className="px-3 pb-1 font-mono text-[10.5px] tracking-[0.12em] text-pw-brand-mist/80 uppercase">
@@ -67,9 +74,9 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             </p>
             <ul className="flex flex-col gap-0.5">
               {section.items.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const active = isActive(item, pathname);
                 const Icon = item.icon;
-                const badge = badgeFor(item, overview);
+                const badge = inConsole ? undefined : badgeFor(item, overview);
                 const readOnly = access(item.href) === "view";
                 return (
                   <li key={item.href}>
@@ -110,6 +117,19 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </nav>
 
+      {(inConsole || isSuperAdmin) && (
+        <div className="border-t border-admin-sidebar-line px-3 py-2.5">
+          <Link
+            href={inConsole ? "/dashboard" : "/super-admin"}
+            onClick={onNavigate}
+            className="flex h-8 items-center gap-3 rounded-pw-sm px-3 text-[14px] text-pw-brand-frost/90 hover:bg-white/5 hover:text-white"
+          >
+            <ArrowLeftRight className="size-4 shrink-0" aria-hidden strokeWidth={1.8} />
+            {inConsole ? "Back to the admin panel" : "Super admin console"}
+          </Link>
+        </div>
+      )}
+
       <div className="flex items-center gap-3 border-t border-admin-sidebar-line px-4 py-3.5">
         <Avatar name={admin?.name ?? "Admin"} size={34} />
         <div className="min-w-0 flex-1 leading-tight">
@@ -128,7 +148,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </button>
         <ConfirmDialog
           open={confirmSignOut}
-          title="Sign out of Pawly Admin?"
+          title={inConsole ? "Sign out of the Super admin console?" : "Sign out of Pawly Admin?"}
           description={
             USE_SAMPLE_DATA
               ? "You’ll need your password and a 6-digit code to sign in again."
@@ -139,7 +159,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           onConfirm={async () => {
             setConfirmSignOut(false);
             await signOut();
-            router.replace("/sign-in");
+            router.replace(inConsole ? "/super-admin/sign-in" : "/sign-in");
           }}
         />
       </div>
