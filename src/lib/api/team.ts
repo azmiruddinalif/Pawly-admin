@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
-import { isStaffRole, type Role, type StaffRole } from "@/config/permissions";
+import { isStaffRole, STAFF_ROLES, type Role, type StaffRole } from "@/config/permissions";
 import { samplePetParents, sampleStaff } from "@/lib/sample-data";
-import { api, unwrap, USE_SAMPLE_DATA, type Schemas } from "./client";
+import { api, ApiError, unwrap, USE_SAMPLE_DATA, type Schemas } from "./client";
 
 export type AdminUser = Schemas["AdminUserDto"];
 
@@ -17,8 +17,18 @@ export function teamQuery() {
     queryKey: teamKeys.list,
     queryFn: async (): Promise<AdminUser[]> => {
       if (USE_SAMPLE_DATA) return structuredClone(sampleStaff);
-      const page = await unwrap(api.GET("/api/v1/admin/users", { params: { query: { staff: "true", limit: 200 } } }));
-      return page.items;
+      try {
+        const page = await unwrap(api.GET("/api/v1/admin/users", { params: { query: { staff: "true", limit: 200 } } }));
+        return page.items;
+      } catch (e) {
+        // An API without the staff filter (before KAN-173) rejects it: ask for each staff role instead.
+        if (!(e instanceof ApiError) || e.status !== 400) throw e;
+        const pages = await Promise.all(
+          STAFF_ROLES.map((role) => unwrap(api.GET("/api/v1/admin/users", { params: { query: { role, limit: 200 } } }))),
+        );
+        const byId = new Map(pages.flatMap((p) => p.items).map((u) => [u.id, u] as const));
+        return [...byId.values()];
+      }
     },
   });
 }

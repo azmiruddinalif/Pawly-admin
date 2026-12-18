@@ -37,8 +37,9 @@ function toRow(user: AdminUser, myId: string | undefined): Row {
     email: user.email ?? user.username,
     isYou: user.id === myId,
     role: role ? ROLE_LABELS[role] : "—",
-    twoFactor: user.twoFactorEnabled ? "On" : "Not set up",
-    backupCodesLeft: user.twoFactorBackupCodesLeft,
+    // An API from before KAN-173 has no 2FA fields.
+    twoFactor: user.twoFactorEnabled === undefined ? "Not available" : user.twoFactorEnabled ? "On" : "Not set up",
+    backupCodesLeft: user.twoFactorBackupCodesLeft ?? 0,
     lastActive: user.id === myId ? "Now" : formatLastActive(user.lastSeenAt),
     lastSeenAt: user.lastSeenAt ?? "",
     status: user.isSuspended ? "Deactivated" : "Active",
@@ -56,7 +57,7 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
     [team.data, userId],
   );
   const active = rows.filter((r) => r.status === "Active").length;
-  const noTwoFactor = rows.filter((r) => r.status === "Active" && r.twoFactor !== "On").length;
+  const noTwoFactor = rows.filter((r) => r.status === "Active" && r.twoFactor === "Not set up").length;
 
   const columns = useMemo<DataTableColumn<Row>[]>(
     () => [
@@ -104,6 +105,8 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
                 {row.original.backupCodesLeft} backup {row.original.backupCodesLeft === 1 ? "code" : "codes"} left
               </span>
             </span>
+          ) : row.original.twoFactor === "Not available" ? (
+            <span className="whitespace-nowrap text-pw-text-secondary">Not available yet</span>
           ) : (
             <span className="flex items-center gap-1.5 whitespace-nowrap text-pw-text-secondary">
               <ShieldAlert className="size-4" aria-hidden /> Sets it up at next sign-in
