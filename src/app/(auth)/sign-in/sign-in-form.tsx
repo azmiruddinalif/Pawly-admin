@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Clock, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, Check, Clock, Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -9,6 +9,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { OtpInput } from "@/components/ui/otp-input";
+import { api, signOut, USE_SAMPLE_DATA } from "@/lib/api/client";
+import { isAdminUser, sessionFromTokens, setSession } from "@/lib/auth/session";
 import {
   backupCodeSchema,
   credentialsSchema,
@@ -17,9 +19,11 @@ import {
 } from "@/lib/validation/auth";
 
 /**
- * Two-step admin sign-in (work email + password, then a 6-digit code).
- * The backend calls land with KAN-173 (admin sign-in, roles and audit log);
- * until then both steps only validate input and continue.
+ * Admin sign-in against `POST /api/v1/auth/login`. Only accounts with an
+ * admin role get in.
+ *
+ * The prototype's second step (authenticator code) has no backend endpoint
+ * yet, so it is only shown in sample-data mode; it lands with KAN-173.
  */
 export function SignInForm() {
   const [email, setEmail] = useState<string | null>(null);
@@ -36,9 +40,43 @@ export function SignInForm() {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Where to go after signing in: the page that sent the admin here, if any. */
+function nextPath() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+}
+
+async function signIn(values: Credentials): Promise<string | null> {
+  let result;
+  try {
+    result = await api.POST("/api/v1/auth/login", {
+      body: { identifier: values.email.trim().toLowerCase(), password: values.password },
+    });
+  } catch {
+    return "Couldn’t reach Pawly. Check your connection and try again.";
+  }
+  const { data, error, response } = result;
+  if (!data) {
+    if (response.status === 401) return "That email and password don’t match an account.";
+    if (response.status === 429) return "Too many attempts. Wait a minute and try again.";
+    return (error as { message?: string } | undefined)?.message ?? `Sign-in failed (${response.status}). Try again.`;
+  }
+  const session = sessionFromTokens(data.data, data.data.user);
+  if (!isAdminUser(session.user)) {
+    setSession(session);
+    await signOut();
+    return "This account doesn’t have admin access. Ask a Super admin to invite you.";
+  }
+  setSession(session);
+  return null;
+}
+
 function CredentialsStep({ onDone }: { onDone: (email: string) => void }) {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const {
+    setError,
     register,
     handleSubmit,
     control,
@@ -54,12 +92,22 @@ function CredentialsStep({ onDone }: { onDone: (email: string) => void }) {
     <form
       noValidate
       onSubmit={handleSubmit(async (values) => {
-        await wait(600);
-        onDone(values.email.trim().toLowerCase());
+        if (USE_SAMPLE_DATA) {
+          await wait(600);
+          onDone(values.email.trim().toLowerCase());
+          return;
+        }
+        const problem = await signIn(values);
+        if (problem) {
+          setError("root", { message: problem });
+          return;
+        }
+        setLeaving(true);
+        router.replace(nextPath());
       })}
       className="flex flex-col"
     >
-      <p className="eyebrow">Step 1 of 2</p>
+      <p className="eyebrow">{USE_SAMPLE_DATA ? "Step 1 of 2" : "Admin sign in"}</p>
       <h1 className="mt-1 font-display text-[30px] leading-9 font-bold tracking-[-0.02em]">Sign in</h1>
       <p className="mt-2 text-[15px] leading-[22px] text-pw-text-secondary">
         Use your Pawly work email. Admin accounts are only created by invitation.
@@ -109,8 +157,24 @@ function CredentialsStep({ onDone }: { onDone: (email: string) => void }) {
         </Field>
       </div>
 
-      <Button type="submit" size="lg" className="mt-6 w-full" disabled={!filled} loading={isSubmitting}>
-        Continue
+      {errors.root && (
+        <p
+          role="alert"
+          className="mt-5 flex gap-2 rounded-pw-md bg-pw-danger-soft px-3.5 py-3 text-[14px] leading-5 text-pw-text-danger"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {errors.root.message}
+        </p>
+      )}
+
+      <Button
+        type="submit"
+        size="lg"
+        className="mt-6 w-full"
+        disabled={!filled}
+        loading={isSubmitting || leaving}
+      >
+        {USE_SAMPLE_DATA ? "Continue" : "Sign in"}
       </Button>
       {!filled && (
         <p className="mt-2.5 text-center text-[13.5px] text-pw-text-secondary">

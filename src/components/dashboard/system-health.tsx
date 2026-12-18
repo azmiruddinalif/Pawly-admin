@@ -14,12 +14,21 @@ export function SystemHealth({ checks, checkedAt }: { checks: HealthCheck[]; che
             {c.status === "working" ? (
               <CheckCircle2 className="mt-0.5 size-[18px] shrink-0 text-pw-accent-success" aria-label="Working" />
             ) : (
-              <AlertTriangle className="mt-0.5 size-[18px] shrink-0 text-pw-brand-marigold" aria-label="Delayed" />
+              <AlertTriangle
+                className={
+                  c.status === "down"
+                    ? "mt-0.5 size-[18px] shrink-0 text-pw-text-danger"
+                    : "mt-0.5 size-[18px] shrink-0 text-pw-brand-marigold"
+                }
+                aria-label={c.status === "down" ? "Down" : "Delayed"}
+              />
             )}
             <div className="min-w-0">
               <p className="flex items-center gap-2">
                 <span className="text-[15px] font-semibold">{c.name}</span>
-                <Badge tone={c.status === "working" ? "success" : "care"}>{c.statusLabel}</Badge>
+                <Badge tone={c.status === "working" ? "success" : c.status === "down" ? "danger" : "care"}>
+                  {c.statusLabel}
+                </Badge>
               </p>
               {c.providers && (
                 <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[13px]">

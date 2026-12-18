@@ -20,30 +20,42 @@ Built against the admin designs:
 
 ```bash
 npm install
-cp .env.example .env.local   # optional: set NEXT_PUBLIC_API_URL
+cp .env.example .env.local   # optional
 npm run dev                  # http://localhost:3000
 ```
 
-With `NEXT_PUBLIC_API_URL` empty, screens use the sample data from the prototype (`src/lib/sample-data.ts`), so the panel runs without the backend.
+Sign in with an account that has an admin role (`SUPER_ADMIN`, `OPS`, `SUPPORT`, `FINANCE` or `CONTENT`).
 
-| Script              | What it does                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run dev`       | Dev server                                                      |
-| `npm run build`     | Production build                                                |
-| `npm run lint`      | ESLint                                                          |
-| `npm run typecheck` | Generate route types and run `tsc --noEmit`                     |
-| `npm run api:types` | Regenerate `src/lib/api/schema.d.ts` from `openapi.json`        |
+### Backend
 
-To update the API types, copy the latest `openapi.json` from `pawly-app-backend` into the project root and run `npm run api:types`.
+The panel uses the Pawly API documented at <https://pawly-api-1242.onrender.com/api/docs>.
+
+| Variable                      | Default                               | Purpose                                                                      |
+| ----------------------------- | ------------------------------------- | ---------------------------------------------------------------------------- |
+| `PAWLY_API_URL`               | `https://pawly-api-1242.onrender.com` | Backend the app forwards `/api/*` to (set it in Vercel for each environment) |
+| `NEXT_PUBLIC_USE_SAMPLE_DATA` | `false`                               | `true` runs every screen on the prototype's sample data, with no sign-in     |
+
+The browser never calls the API host directly: it calls this app's `/api/*`, and a rewrite in `next.config.ts` forwards the request. The API does not send CORS headers for the admin domains, so direct calls would be blocked. On Render's free tier the first request after a quiet spell can take up to a minute while the API wakes up.
+
+Sign-in uses `POST /api/v1/auth/login`; the access and refresh tokens are kept in `sessionStorage` (one tab, gone when it closes), the access token is refreshed before it expires, and a `401` on a read is retried once after a refresh. Accounts without an admin role are signed straight out again.
+
+| Script              | What it does                                                          |
+| ------------------- | --------------------------------------------------------------------- |
+| `npm run dev`       | Dev server                                                            |
+| `npm run build`     | Production build                                                      |
+| `npm run lint`      | ESLint                                                                |
+| `npm run typecheck` | Generate route types and run `tsc --noEmit`                           |
+| `npm run api:pull`  | Download `openapi.json` from `PAWLY_API_URL` and regenerate the types |
+| `npm run api:types` | Regenerate `src/lib/api/schema.d.ts` from `openapi.json`              |
 
 ## Structure
 
 ```
 src/
   app/
-    (auth)/sign-in/        Two-step sign-in (email + password, then 6-digit code)
+    (auth)/sign-in/        Sign-in against /auth/login (the 2FA step shows in sample mode only)
     (admin)/layout.tsx     Layout shell: sidebar, top bar, breadcrumbs
-    (admin)/dashboard/     KPIs, queues that need people, system health, recent activity
+    (admin)/dashboard/     KPIs and queues (analytics/overview), health (health/ready), recent activity (audit-logs)
     (admin)/audit-log/     Reference use of the reusable data table
     (admin)/[section]/     Placeholders for sections that arrive with their own stories
   components/
@@ -52,7 +64,8 @@ src/
     ui/                    Button, Field/Input, Badge, Card, Avatar, OtpInput, ConfirmDialog
     dashboard/             Dashboard widgets
   config/navigation.ts     Sidebar sections, badges and breadcrumbs
-  lib/api/                 Typed client (`api`), envelope unwrapping, query options
+  lib/api/                 Typed client (`api`), token refresh, envelope unwrapping, query options
+  lib/auth/                Admin session (sessionStorage) and the signed-in admin
   lib/validation/          Zod schemas
   styles/tokens/           Pawly design tokens (generated)
 ```
@@ -62,7 +75,7 @@ src/
 ```tsx
 <DataTable
   data={rows}
-  columns={columns}               // DataTableColumn<Row>[]
+  columns={columns} // DataTableColumn<Row>[]
   filters={[{ columnId: "role", label: "Roles", options }]}
   searchPlaceholder="Search people, actions or IDs"
   exportFileName="pawly-audit-log" // shows "Export CSV" (exports the filtered rows)
@@ -81,5 +94,5 @@ const logs = await unwrap(api.GET("/api/v1/admin/audit-logs", { params: { query:
 
 ## Not in this story
 
-- Real sign-in, roles, permissions and the audit trail: **KAN-173**. The sign-in screen validates input and continues to the dashboard without calling the backend.
+- Two-step verification, per-role permissions on screens, and moving tokens to httpOnly cookies: **KAN-173**. The API has no admin 2FA endpoint yet, so the authenticator-code step from the design only appears in sample mode.
 - CI/CD and Vercel staging/production on the admin subdomain: **KAN-245**.

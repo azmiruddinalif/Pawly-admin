@@ -1,9 +1,22 @@
 import type { NextConfig } from "next";
 
+/**
+ * Pawly backend the admin panel talks to. The browser only ever calls this
+ * app's own /api/* path and Next.js forwards it here, because the API does
+ * not allow cross-origin requests from the admin domains.
+ */
+const API_URL = (process.env.PAWLY_API_URL ?? "https://pawly-api-1242.onrender.com").replace(/\/$/, "");
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // The API can take up to a minute to wake up on Render's free tier.
+    proxyTimeout: 90_000,
+  },
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
+  },
   turbopack: {
     rules: {
       "*.css": {

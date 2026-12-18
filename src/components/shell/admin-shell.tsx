@@ -1,15 +1,40 @@
 "use client";
 
-import { X } from "lucide-react";
-import { useState } from "react";
+import { LoaderCircle, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { USE_SAMPLE_DATA } from "@/lib/api/client";
+import { getSession } from "@/lib/auth/session";
+import { useSession } from "@/lib/auth/use-session";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
 /**
  * Admin layout: fixed sidebar on laptops (≥1024px), slide-in drawer below that.
+ * Pages render only for a signed-in admin; anyone else is sent to sign in.
  */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const session = useSession();
+  const router = useRouter();
+  const pathname = usePathname();
+  const signedIn = USE_SAMPLE_DATA || session !== null;
+
+  useEffect(() => {
+    if (!USE_SAMPLE_DATA && !getSession()) {
+      router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
+    }
+  }, [session, pathname, router]);
+
+  if (!signedIn) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-admin-canvas">
+        <p role="status" className="flex items-center gap-2 text-[14px] text-pw-text-secondary">
+          <LoaderCircle className="size-4 animate-spin" aria-hidden /> Checking your session…
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-dvh bg-admin-canvas lg:grid lg:grid-cols-[256px_1fr]">

@@ -1,17 +1,12 @@
 import { z } from "zod";
 
-export const WORK_EMAIL_DOMAIN = "pawly.app";
-
 export const credentialsSchema = z.object({
   email: z
     .string()
     .trim()
     .min(1, "Enter your work email")
-    .pipe(z.email("Enter a valid email address"))
-    .refine((v) => v.toLowerCase().endsWith(`@${WORK_EMAIL_DOMAIN}`), {
-      message: `Use your @${WORK_EMAIL_DOMAIN} work email`,
-    }),
-  password: z.string().min(1, "Enter your password"),
+    .pipe(z.email("Enter a valid email address")),
+  password: z.string().min(1, "Enter your password").max(128, "Passwords are at most 128 characters"),
 });
 
 export type Credentials = z.infer<typeof credentialsSchema>;

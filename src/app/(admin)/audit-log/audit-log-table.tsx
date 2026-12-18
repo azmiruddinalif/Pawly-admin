@@ -6,12 +6,13 @@ import { DataTable, type DataTableColumn, type DataTableFilter } from "@/compone
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { auditLogsQuery, type AuditLog } from "@/lib/api/queries";
-import { formatDateTime, logActor, logSummary } from "@/lib/format";
+import { formatDateTime, logActor, logSummary, roleLabel } from "@/lib/format";
 
 type Row = {
   id: string;
   when: string;
   actor: string;
+  actorId: string;
   role: string;
   summary: string;
   action: string;
@@ -23,6 +24,7 @@ const toRow = (log: AuditLog): Row => ({
   id: log.id,
   when: log.createdAt,
   actor: logActor(log),
+  actorId: log.actorUserId ?? "",
   role: log.actorRoles[0] ?? "",
   summary: logSummary(log),
   action: log.action,
@@ -30,7 +32,6 @@ const toRow = (log: AuditLog): Row => ({
   ip: log.ipAddress ?? "",
 });
 
-const roleLabel = (role: string) => role.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
 
 const columns: DataTableColumn<Row>[] = [
   {
@@ -45,7 +46,9 @@ const columns: DataTableColumn<Row>[] = [
     cell: ({ row }) => (
       <span className="flex items-center gap-2.5 whitespace-nowrap">
         <Avatar name={row.original.actor} size={26} />
-        <span className="font-semibold">{row.original.actor}</span>
+        <span className="font-semibold" title={row.original.actorId || undefined}>
+          {row.original.actor}
+        </span>
       </span>
     ),
   },

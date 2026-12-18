@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "api:types": "openapi-typescript ./openapi.json -o ./src/lib/api/schema.d.ts --empty-objects-unknown"
+    "api:types": "openapi-typescript ./openapi.json -o ./src/lib/api/schema.d.ts --empty-objects-unknown",
+    "api:pull": "node scripts/pull-openapi.mjs && npm run api:types"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",

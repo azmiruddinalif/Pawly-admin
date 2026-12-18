@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { Lock, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -7,14 +8,33 @@ import { useState } from "react";
 import { AdminLogo } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/avatar";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { navigation } from "@/config/navigation";
+import { navigation, type NavItem } from "@/config/navigation";
+import { signOut, USE_SAMPLE_DATA } from "@/lib/api/client";
+import { overviewQuery, type Overview } from "@/lib/api/queries";
+import { useCurrentAdmin } from "@/lib/auth/current-admin";
 import { cn } from "@/lib/cn";
-import { currentAdmin } from "@/lib/sample-data";
+
+/** Live queue counts for the nav badges; sample mode keeps the prototype's numbers. */
+function badgeFor(item: NavItem, overview: Overview | undefined) {
+  if (USE_SAMPLE_DATA) return item.badge;
+  if (!overview) return undefined;
+  const counts: Record<string, number> = {
+    "/vets": overview.vets.pending,
+    "/clinics": overview.clinics.pending,
+    "/sellers": overview.sellers.pending,
+    "/orders": overview.orders.awaitingAction,
+    "/support": overview.openTickets,
+  };
+  const count = counts[item.href];
+  return count ? count : undefined;
+}
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const admin = useCurrentAdmin();
+  const { data: overview } = useQuery(overviewQuery());
 
   return (
     <div className="flex h-full flex-col bg-pw-brand-pine-ink text-pw-brand-frost">
@@ -34,6 +54,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               {section.items.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 const Icon = item.icon;
+                const badge = badgeFor(item, overview);
                 return (
                   <li key={item.href}>
                     <Link
@@ -49,17 +70,17 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     >
                       <Icon className="size-4 shrink-0" aria-hidden strokeWidth={1.8} />
                       <span className="flex-1 truncate">{item.label}</span>
-                      {item.badge !== undefined && (
+                      {badge !== undefined && (
                         <span
                           className={cn(
-                            "inline-flex size-5 items-center justify-center rounded-full text-[11px] font-semibold",
+                            "inline-flex h-5 min-w-5 items-center px-1 justify-center rounded-full text-[11px] font-semibold",
                             item.badgeTone === "care"
                               ? "bg-pw-brand-marigold text-pw-brand-pine-ink"
                               : "bg-pw-brand-moss text-white",
                           )}
                         >
                           <span className="sr-only">, </span>
-                          {item.badge}
+                          {badge > 99 ? "99+" : badge}
                           <span className="sr-only"> waiting</span>
                         </span>
                       )}
@@ -76,10 +97,12 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
 
       <div className="flex items-center gap-3 border-t border-admin-sidebar-line px-4 py-3.5">
-        <Avatar name={currentAdmin.name} size={34} />
+        <Avatar name={admin?.name ?? "Admin"} size={34} />
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[14px] font-semibold text-white">{currentAdmin.name}</p>
-          <p className="truncate text-[12px] text-pw-brand-mist">{currentAdmin.role} · 2FA on</p>
+          <p className="truncate text-[14px] font-semibold text-white">{admin?.name ?? "\u00a0"}</p>
+          <p className="truncate text-[12px] text-pw-brand-mist">
+            {admin ? (USE_SAMPLE_DATA ? `${admin.role} · 2FA on` : admin.role) : "\u00a0"}
+          </p>
         </div>
         <button
           type="button"
@@ -92,12 +115,17 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <ConfirmDialog
           open={confirmSignOut}
           title="Sign out of Pawly Admin?"
-          description="You’ll need your password and a 6-digit code to sign in again."
+          description={
+            USE_SAMPLE_DATA
+              ? "You’ll need your password and a 6-digit code to sign in again."
+              : "You’ll need your email and password to sign in again."
+          }
           confirmLabel="Sign out"
           onCancel={() => setConfirmSignOut(false)}
-          onConfirm={() => {
+          onConfirm={async () => {
             setConfirmSignOut(false);
-            router.push("/sign-in");
+            await signOut();
+            router.replace("/sign-in");
           }}
         />
       </div>

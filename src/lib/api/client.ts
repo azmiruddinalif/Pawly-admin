@@ -1,45 +1,92 @@
 import createClient, { type Middleware } from "openapi-fetch";
+import { getSession, sessionFromTokens, setSession, type AuthTokens } from "@/lib/auth/session";
 import type { components, paths } from "./schema";
 
 /**
  * Typed client for the Pawly backend. Types come from the backend's OpenAPI
- * spec (`openapi.json`); regenerate them with `npm run api:types`.
+ * spec (`openapi.json`): refresh both with `npm run api:pull`.
+ *
+ * Requests go to this app's own `/api/*` path; `next.config.ts` forwards them
+ * to `PAWLY_API_URL`.
  */
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
-
-/** True when no backend URL is configured: screens fall back to sample data. */
-export const USE_SAMPLE_DATA = API_BASE_URL === "";
+export { USE_SAMPLE_DATA } from "./config";
 
 export type Schemas = components["schemas"];
 
 export type ApiErrorBody = Schemas["ErrorResponseDto"];
 
 export class ApiError extends Error {
+  readonly code: string | undefined;
   constructor(
     readonly status: number,
     readonly body: unknown,
   ) {
-    const message =
-      typeof body === "object" && body !== null && "message" in body
-        ? String((body as { message: unknown }).message)
-        : `Request failed with ${status}`;
-    super(message);
+    const b = typeof body === "object" && body !== null ? (body as Partial<ApiErrorBody>) : {};
+    super(
+      b.message ??
+        (status === 0
+          ? "Couldn’t reach the Pawly API. Check your connection and try again."
+          : `Request failed with ${status}`),
+    );
     this.name = "ApiError";
+    this.code = b.error;
   }
 }
 
-const authMiddleware: Middleware = {
-  onRequest({ request }) {
-    // Admin sign-in (KAN-173) will store the access token; attach it when present.
-    if (typeof window !== "undefined") {
-      const token = window.sessionStorage.getItem("pawly.admin.accessToken");
-      if (token) request.headers.set("Authorization", `Bearer ${token}`);
+let refreshing: Promise<string | null> | null = null;
+
+/** Swaps the refresh token for a new access token. Concurrent callers share one request. */
+export function refreshAccessToken(): Promise<string | null> {
+  refreshing ??= (async () => {
+    const session = getSession();
+    if (!session) return null;
+    try {
+      const res = await fetch("/api/v1/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: session.refreshToken }),
+      });
+      if (!res.ok) {
+        setSession(null);
+        return null;
+      }
+      const { data } = (await res.json()) as { data: AuthTokens };
+      setSession(sessionFromTokens(data, session.user));
+      return data.accessToken;
+    } catch {
+      return null;
+    } finally {
+      refreshing = null;
     }
+  })();
+  return refreshing;
+}
+
+const isAuthCall = (url: string) => new URL(url, "http://x").pathname.startsWith("/api/v1/auth/");
+
+const authMiddleware: Middleware = {
+  async onRequest({ request }) {
+    if (typeof window === "undefined" || isAuthCall(request.url)) return request;
+    let session = getSession();
+    if (session && session.expiresAt - Date.now() < 30_000) {
+      await refreshAccessToken();
+      session = getSession();
+    }
+    if (session) request.headers.set("Authorization", `Bearer ${session.accessToken}`);
     return request;
+  },
+  async onResponse({ request, response }) {
+    if (response.status !== 401 || typeof window === "undefined" || isAuthCall(request.url)) return response;
+    const token = await refreshAccessToken();
+    // Only reads are retried: a request body can't be sent twice.
+    if (!token || request.method !== "GET") return response;
+    const retry = new Request(request);
+    retry.headers.set("Authorization", `Bearer ${token}`);
+    return fetch(retry);
   },
 };
 
-export const api = createClient<paths>({ baseUrl: API_BASE_URL });
+export const api = createClient<paths>({ baseUrl: "" });
 api.use(authMiddleware);
 
 /**
@@ -49,7 +96,29 @@ api.use(authMiddleware);
 export async function unwrap<T>(
   request: Promise<{ data?: { data: T }; error?: unknown; response: Response }>,
 ): Promise<T> {
-  const { data, error, response } = await request;
+  let result: Awaited<typeof request>;
+  try {
+    result = await request;
+  } catch (cause) {
+    throw new ApiError(0, { message: undefined, cause });
+  }
+  const { data, error, response } = result;
   if (error !== undefined || !data) throw new ApiError(response.status, error);
   return data.data;
+}
+
+/** Signs out on the server (best effort) and clears the local session. */
+export async function signOut() {
+  const session = getSession();
+  setSession(null);
+  if (!session) return;
+  try {
+    await fetch("/api/v1/auth/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.accessToken}` },
+      body: JSON.stringify({ refreshToken: session.refreshToken }),
+    });
+  } catch {
+    // The tokens are already gone from this browser; the server will expire them.
+  }
 }

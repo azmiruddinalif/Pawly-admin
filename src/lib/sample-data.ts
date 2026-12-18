@@ -1,6 +1,6 @@
 /**
  * Sample data taken from the admin prototype. Screens use it while
- * NEXT_PUBLIC_API_URL is unset, so the panel runs without the backend.
+ * NEXT_PUBLIC_USE_SAMPLE_DATA is "true", so the panel runs without the backend.
  */
 import type { Schemas } from "@/lib/api/client";
 
@@ -9,10 +9,13 @@ type AuditLog = Schemas["AuditLogDto"];
 export type Kpi = {
   label: string;
   value: string;
-  delta: string;
-  trend: "up" | "down";
+  /** Change chip under the value, e.g. "38 new today". */
+  delta?: string;
+  /** Arrow on the chip; omit for a plain count. */
+  trend?: "up" | "down";
   note: string;
-  bars: number[];
+  /** Hourly sparkline, 06:00 to 17:00; omit when there is no history. */
+  bars?: number[];
 };
 
 export const kpis: Kpi[] = [
@@ -74,7 +77,7 @@ export type Queue = {
   detail: string;
   count: number;
   unit: string;
-  icon: "vet" | "seller" | "support" | "listing" | "payout";
+  icon: "vet" | "clinic" | "seller" | "support" | "listing" | "order" | "payout";
   href: string;
 };
 
@@ -135,7 +138,7 @@ export const queues: Queue[] = [
 
 export type HealthCheck = {
   name: string;
-  status: "working" | "delayed";
+  status: "working" | "delayed" | "down";
   statusLabel: string;
   detail: string;
   providers?: { name: string; time: string; ok: boolean; note?: string }[];

@@ -23,11 +23,20 @@ function dataString(log: AuditLog, key: string): string | undefined {
 }
 
 export function logActor(log: AuditLog) {
-  return dataString(log, "actorName") ?? log.actorUserId ?? "System";
+  return (
+    dataString(log, "actorName") ??
+    dataString(log, "actorEmail") ??
+    (log.actorUserId ? `User ${log.actorUserId.slice(0, 8)}` : "System")
+  );
 }
 
 export function logSummary(log: AuditLog) {
   return dataString(log, "summary") ?? [log.entityType, log.entityId].filter(Boolean).join(" ");
+}
+
+/** "SUPER_ADMIN" → "Super admin". */
+export function roleLabel(role: string) {
+  return role.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
 }
 
 export function greeting(date = new Date()) {

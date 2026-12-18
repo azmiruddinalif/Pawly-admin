@@ -1,4 +1,15 @@
-import { ChevronRight, Clock, Lock, LifeBuoy, ShoppingBag, Stethoscope, Tag, Wallet } from "lucide-react";
+import {
+  Building2,
+  ChevronRight,
+  Clock,
+  Lock,
+  LifeBuoy,
+  Package,
+  ShoppingBag,
+  Stethoscope,
+  Tag,
+  Wallet,
+} from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -6,18 +17,29 @@ import { cn } from "@/lib/cn";
 import type { Queue } from "@/lib/sample-data";
 
 const icons = {
-  vet: { Icon: Stethoscope, tone: "bg-pw-accent-care-soft text-pw-brand-pine-ink" },
-  seller: { Icon: ShoppingBag, tone: "bg-pw-accent-care-soft text-pw-brand-pine-ink" },
+  vet: {
+    Icon: Stethoscope,
+    tone: "bg-pw-accent-care-soft text-pw-brand-pine-ink",
+  },
+  clinic: {
+    Icon: Building2,
+    tone: "bg-pw-accent-care-soft text-pw-brand-pine-ink",
+  },
+  seller: {
+    Icon: ShoppingBag,
+    tone: "bg-pw-accent-care-soft text-pw-brand-pine-ink",
+  },
   support: { Icon: LifeBuoy, tone: "bg-pw-danger-soft text-pw-text-danger" },
   listing: { Icon: Tag, tone: "bg-pw-brand-sage text-pw-text-primary" },
+  order: { Icon: Package, tone: "bg-pw-brand-sage text-pw-text-primary" },
   payout: { Icon: Wallet, tone: "bg-pw-brand-sage text-pw-text-primary" },
 } as const;
 
-export function NeedsPeople({ queues }: { queues: Queue[] }) {
+export function NeedsPeople({ queues, meta }: { queues: Queue[]; meta?: string }) {
   const total = queues.reduce((n, q) => n + q.count, 0);
   return (
     <Card>
-      <CardHeader title="Needs people" meta={`${queues.length} queues · ${total} items · oldest first`} />
+      <CardHeader title="Needs people" meta={meta ?? `${queues.length} queues · ${total} items · oldest first`} />
       <ul>
         {queues.map((q) => {
           const { Icon, tone } = icons[q.icon];
