@@ -107,6 +107,9 @@ const logs = await unwrap(api.GET("/api/v1/admin/audit-logs", { params: { query:
   ones show a lock. The API checks every request, so the panel only hides what would be refused anyway.
 - **Team** (Settings): a Super admin adds an existing Pawly account by email and chooses a role, changes roles, resets
   2FA, or removes someone. Operations can deactivate, reactivate and sign people out. Every change is in the audit log.
+- **Super admin** (`/super-admin`, Super admins only): a control centre with team counts by role, what needs attention
+  (only one Super admin, staff without 2FA, low backup codes, lockouts, people who never or rarely sign in), the last 7
+  days of role, money and lockout changes, and system health.
 
 ## Not in this story
 

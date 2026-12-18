@@ -10,6 +10,7 @@ import {
   Package,
   PawPrint,
   Settings,
+  ShieldCheck,
   Stethoscope,
   Store,
   Tag,
@@ -34,7 +35,10 @@ export type NavSection = { label: string; items: NavItem[] };
 export const navigation: NavSection[] = [
   {
     label: "Overview",
-    items: [{ label: "Dashboard", href: "/dashboard", icon: LayoutGrid }],
+    items: [
+      { label: "Dashboard", href: "/dashboard", icon: LayoutGrid },
+      { label: "Super admin", href: "/super-admin", icon: ShieldCheck },
+    ],
   },
   {
     label: "People",

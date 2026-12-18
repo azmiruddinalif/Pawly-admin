@@ -111,8 +111,8 @@ export function permissionsOf(roles: readonly string[]): Set<Permission> {
  */
 export type Access = "full" | "view" | "none";
 
-/** Any of `view` opens the screen; any of `act` makes it `full`. */
-type Rule = { view: Permission[]; act: Permission[] };
+/** Any of `view` opens the screen; any of `act` makes it `full`. `roles`, when set, is required as well. */
+type Rule = { view: Permission[]; act: Permission[]; roles?: StaffRole[] };
 
 /** Menu path → the permissions behind it. The dashboard is open to every admin. */
 export const ROUTE_RULES: Record<string, Rule> = {
@@ -133,6 +133,8 @@ export const ROUTE_RULES: Record<string, Rule> = {
   // The audit log is read-only for everyone: nobody can change an entry.
   "/audit-log": { view: ["audit:read"], act: ["audit:read"] },
   "/settings": { view: ["settings:write"], act: ["settings:write"] },
+  // The control centre reads the team and audit log, which only a Super admin may do.
+  "/super-admin": { view: ["audit:read"], act: ["audit:read"], roles: ["SUPER_ADMIN"] },
 };
 
 function ruleFor(pathname: string): Rule | undefined {
@@ -140,9 +142,10 @@ function ruleFor(pathname: string): Rule | undefined {
   return key ? ROUTE_RULES[key] : undefined;
 }
 
-export function accessTo(pathname: string, permissions: Set<Permission>): Access {
+export function accessTo(pathname: string, permissions: Set<Permission>, roles: readonly string[] = []): Access {
   const rule = ruleFor(pathname);
   if (!rule) return "full";
+  if (rule.roles && !rule.roles.some((r) => roles.includes(r))) return "none";
   if (rule.act.some((p) => permissions.has(p))) return "full";
   if (rule.view.some((p) => permissions.has(p))) return "view";
   return "none";
