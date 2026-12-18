@@ -1,0 +1,380 @@
+{
+  "$description": "Pawly design tokens (KAN-94, 'Moss & Marigold'). Source of truth in W3C Design Tokens (DTCG) format. Edit this file, then run `npm run tokens` to regenerate tokens/dist/* and public/tokens/*. Shared by the web app, the mobile app (Expo) and the admin app.",
+  "$extensions": {
+    "app.pawly": { "name": "Pawly", "version": "1.0.0", "ticket": "KAN-94", "cssPrefix": "pw" }
+  },
+
+  "color": {
+    "$description": "Colour. `brand` is the raw palette (theme-independent, --pw-brand-*). `light` and `dark` are semantic tokens; their path after the theme becomes the CSS variable (color.light.bg.canvas -> --pw-bg-canvas). Components use semantic tokens only.",
+    "brand": {
+      "$description": "Raw palette. Contract colours first, then logo colours, then supporting tints added for dark mode and for WCAG contrast.",
+      "pine-ink":        { "$type": "color", "$value": "#10261F", "$description": "Pine Ink. Text, dark surfaces, primary action. 15.92:1 with paper." },
+      "pine":            { "$type": "color", "$value": "#1D3B30", "$description": "Pine. Secondary dark surface; raised surface in the dark theme." },
+      "moss":            { "$type": "color", "$value": "#2F5A47", "$description": "Moss. Brand green: links and success on light grounds (7.85:1 on paper)." },
+      "sage":            { "$type": "color", "$value": "#E8ECE4", "$description": "Sage Mist. App ground (canvas)." },
+      "paper":           { "$type": "color", "$value": "#FFFFFF", "$description": "Paper. Cards, sheets, fields." },
+      "marigold":        { "$type": "color", "$value": "#F3B33D", "$description": "Marigold. Care moments and CTAs. A fill, not a line: only 1.85:1 on paper, so never the only cue. Text on marigold is pine-ink (8.58:1)." },
+      "marigold-20":     { "$type": "color", "$value": "#FBE7BC", "$description": "Marigold 20. Soft care ground (chips, highlights)." },
+      "lilac":           { "$type": "color", "$value": "#C3B4F4", "$description": "Lilac. Sense AI only. Text on lilac is pine-ink (8.45:1); lichen is too weak on lilac (3.63:1)." },
+      "lilac-20":        { "$type": "color", "$value": "#ECE7FC", "$description": "Lilac 20. Soft Sense AI ground." },
+      "persimmon":       { "$type": "color", "$value": "#C2441F", "$description": "Persimmon. Overdue, missed, destructive only. Fills, icons, stamps and large text. Only 4.23:1 on sage (fails 4.5:1 for body text), so small text uses persimmon-deep. 5.07:1 on paper." },
+      "persimmon-20":    { "$type": "color", "$value": "#F8E1D8", "$description": "Persimmon 20 (soft). Alert-card ground. Chosen light enough for persimmon-deep text on it (4.68:1)." },
+      "persimmon-deep":  { "$type": "color", "$value": "#B23D1B", "$description": "ADDED for contrast. Persimmon for small text: persimmon #C2441F is 4.23:1 on sage (fails 4.5:1); this is 4.90:1 on sage, 5.87:1 on paper, 4.68:1 on persimmon-20." },
+      "lichen":          { "$type": "color", "$value": "#4F5E57", "$description": "Lichen. Secondary text (5.71:1 on sage, 6.83:1 on paper)." },
+      "hairline":        { "$type": "color", "$value": "#E3E8DF", "$description": "Hairline. Decorative dividers on paper." },
+      "hairline-strong": { "$type": "color", "$value": "#C9D2C5", "$description": "Hairline strong. Decorative separators only (1.55:1 on paper), so it is NOT the border-strong token; control borders use stone." },
+      "stone":           { "$type": "color", "$value": "#74827B", "$description": "ADDED for contrast. Control/input borders on light grounds. The artboards' outline grey #8C9A93 is 2.93:1 on paper and 2.45:1 on sage (fails WCAG 1.4.11 3:1); stone is 4.02:1 on paper and 3.36:1 on sage." },
+      "coral":           { "$type": "color", "$value": "#F26A44", "$description": "Logo toe-bean coral. Brand artwork only, not UI." },
+      "sky":             { "$type": "color", "$value": "#48BFE3", "$description": "Logo toe-bean sky. Brand artwork only, not UI." },
+      "cream":           { "$type": "color", "$value": "#FBF3E2", "$description": "Logo cream (wordmark on dark backgrounds). Brand artwork only." },
+      "logo-marigold":   { "$type": "color", "$value": "#F5B53F", "$description": "Logo toe-bean marigold (a touch warmer than UI marigold). Brand artwork only." },
+      "logo-lilac":      { "$type": "color", "$value": "#A897F7", "$description": "Logo toe-bean lilac. Brand artwork only." },
+      "night":           { "$type": "color", "$value": "#0B1A15", "$description": "Night. Dark-theme canvas; photo scrims." },
+      "night-deep":      { "$type": "color", "$value": "#08130F", "$description": "Night deep. Dark-theme sunken wells." },
+      "frost":           { "$type": "color", "$value": "#F1F4EE", "$description": "Frost. Text on dark surfaces (artboards), dark-theme primary text." },
+      "mist":            { "$type": "color", "$value": "#A9BDB3", "$description": "Mist. Muted text on dark surfaces (6.17:1 on pine)." },
+      "pine-line":       { "$type": "color", "$value": "#2E4A3F", "$description": "Pine line. Hairline on dark surfaces." },
+      "pewter":          { "$type": "color", "$value": "#6F8A7D", "$description": "ADDED for dark theme. Control borders on dark grounds (3.25:1 on pine, 4.25:1 on pine-ink)." },
+      "fern":            { "$type": "color", "$value": "#7CC49C", "$description": "ADDED for dark theme. Success and links on dark grounds; moss is too dark there." },
+      "persimmon-light": { "$type": "color", "$value": "#F98A66", "$description": "ADDED for dark theme. Danger on dark grounds: persimmon #C2441F is only 2.40:1 on pine and 3.13:1 on pine-ink; this is 5.14:1 on pine and 6.71:1 on pine-ink." },
+      "lilac-ink":       { "$type": "color", "$value": "#2B2550", "$description": "Lilac ink. Secondary text on lilac in the artboards (7.52:1); dark-theme Sense AI soft ground." },
+      "moss-20":         { "$type": "color", "$value": "#DBE8DF", "$description": "Moss 20. Soft success ground." },
+      "moss-night":      { "$type": "color", "$value": "#1C3A2C", "$description": "Dark-theme soft success ground." },
+      "marigold-night":  { "$type": "color", "$value": "#3A3120", "$description": "Dark-theme soft care ground." },
+      "persimmon-night": { "$type": "color", "$value": "#3D211A", "$description": "Dark-theme soft danger ground." }
+    },
+
+    "light": {
+      "$description": "Semantic colour, light theme (default). Emitted on `:root, [data-theme=\"light\"]`.",
+      "bg": {
+        "canvas":  { "$type": "color", "$value": "{color.brand.sage}",     "$description": "App ground behind cards." },
+        "surface": { "$type": "color", "$value": "{color.brand.paper}",    "$description": "Cards, lists, fields." },
+        "raised":  { "$type": "color", "$value": "{color.brand.paper}",    "$description": "Menus, popovers, sheets. Same as surface in light; separation comes from shadow-2/-4." },
+        "sunken":  { "$type": "color", "$value": "#EEF1EA",                "$description": "Wells inside a surface: segmented-control track, search field, code/ID blocks." },
+        "inverse": { "$type": "color", "$value": "{color.brand.pine-ink}", "$description": "Dark blocks on light UI: the floating dock, toasts, hero panels." }
+      },
+      "text": {
+        "primary":   { "$type": "color", "$value": "{color.brand.pine-ink}",       "$description": "Default text and icons." },
+        "secondary": { "$type": "color", "$value": "{color.brand.lichen}",         "$description": "Supporting text, helper text, metadata. Not on lilac (use text-on-accent)." },
+        "inverse":   { "$type": "color", "$value": "{color.brand.frost}",          "$description": "Text on bg-inverse and on accent-success." },
+        "on-accent": { "$type": "color", "$value": "{color.brand.pine-ink}",       "$description": "Text and icons on accent-care (marigold) and accent-ai (lilac)." },
+        "danger":    { "$type": "color", "$value": "{color.brand.persimmon-deep}", "$description": "Error and overdue text. ADJUSTED: uses persimmon-deep (4.90:1 on canvas), because persimmon is only 4.23:1 on canvas." },
+        "link":      { "$type": "color", "$value": "{color.brand.moss}",           "$description": "Inline links (underline them; colour is not the only cue)." }
+      },
+      "border": {
+        "subtle": { "$type": "color", "$value": "{color.brand.hairline}", "$description": "Decorative dividers and card hairlines. Never the only boundary of a control." },
+        "strong": { "$type": "color", "$value": "{color.brand.stone}",    "$description": "Input, select, checkbox and outline-control borders. ADJUSTED: stone instead of hairline-strong / #8C9A93 so it meets 3:1 on surface and canvas." },
+        "focus":  { "$type": "color", "$value": "{color.brand.pine-ink}", "$description": "Focus ring: 2px solid, 2px offset. On bg-inverse (the dock) draw the ring in accent-care instead." }
+      },
+      "accent": {
+        "care":         { "$type": "color", "$value": "{color.brand.marigold}",    "$description": "Care moments: CTAs, active dock pill, progress. Fill only; pair with text-on-accent." },
+        "care-soft":    { "$type": "color", "$value": "{color.brand.marigold-20}", "$description": "Soft care ground." },
+        "ai":           { "$type": "color", "$value": "{color.brand.lilac}",       "$description": "Sense AI only." },
+        "ai-soft":      { "$type": "color", "$value": "{color.brand.lilac-20}",    "$description": "Soft Sense AI ground." },
+        "success":      { "$type": "color", "$value": "{color.brand.moss}",        "$description": "Done, saved, healthy. Works as text, icon or fill (text-inverse on it)." },
+        "success-soft": { "$type": "color", "$value": "{color.brand.moss-20}",     "$description": "Soft success ground." }
+      },
+      "danger":      { "$type": "color", "$value": "{color.brand.persimmon}",    "$description": "Overdue, missed, destructive: fills, icons, error borders, stamps, large text. Destructive button = danger bg + action-primary-fg." },
+      "danger-soft": { "$type": "color", "$value": "{color.brand.persimmon-20}", "$description": "Record-alert card ground; text on it is text-danger or text-primary." },
+      "action": {
+        "primary-bg":  { "$type": "color", "$value": "{color.brand.pine-ink}", "$description": "Primary button (Pine Ink)." },
+        "primary-fg":  { "$type": "color", "$value": "{color.brand.paper}",    "$description": "Primary button label; also the label on a danger button." },
+        "accent-bg":   { "$type": "color", "$value": "{color.brand.marigold}", "$description": "Accent button (Marigold)." },
+        "accent-fg":   { "$type": "color", "$value": "{color.brand.pine-ink}", "$description": "Accent button label." },
+        "disabled-bg": { "$type": "color", "$value": "{color.brand.hairline}", "$description": "Disabled button ground." },
+        "disabled-fg": { "$type": "color", "$value": "{color.brand.stone}",    "$description": "Disabled label (inactive controls are exempt from 1.4.3, kept at about 3:1 anyway)." }
+      },
+      "overlay": { "$type": "color", "$value": "#10261F8C", "$description": "Scrim behind sheets and dialogs: pine-ink at 55% (as on the DayLog artboard)." }
+    },
+
+    "dark": {
+      "$description": "Semantic colour, dark theme ('for later', complete). Emitted on `[data-theme=\"dark\"]`. Same keys as light.",
+      "bg": {
+        "canvas":  { "$type": "color", "$value": "{color.brand.night}",      "$description": "App ground." },
+        "surface": { "$type": "color", "$value": "{color.brand.pine-ink}",   "$description": "Cards, lists, fields." },
+        "raised":  { "$type": "color", "$value": "{color.brand.pine}",       "$description": "Menus, popovers, sheets; the dock in dark mode." },
+        "sunken":  { "$type": "color", "$value": "{color.brand.night-deep}", "$description": "Wells inside a surface." },
+        "inverse": { "$type": "color", "$value": "{color.brand.frost}",      "$description": "Light blocks on dark UI (toasts)." }
+      },
+      "text": {
+        "primary":   { "$type": "color", "$value": "{color.brand.frost}",           "$description": "Default text and icons." },
+        "secondary": { "$type": "color", "$value": "{color.brand.mist}",            "$description": "Supporting text." },
+        "inverse":   { "$type": "color", "$value": "{color.brand.pine-ink}",        "$description": "Text on bg-inverse and on accent-success." },
+        "on-accent": { "$type": "color", "$value": "{color.brand.pine-ink}",        "$description": "Text and icons on marigold and lilac." },
+        "danger":    { "$type": "color", "$value": "{color.brand.persimmon-light}", "$description": "Error text. ADJUSTED: lighter persimmon so it passes 4.5:1 on every dark ground." },
+        "link":      { "$type": "color", "$value": "{color.brand.fern}",            "$description": "Inline links (underlined)." }
+      },
+      "border": {
+        "subtle": { "$type": "color", "$value": "{color.brand.pine-line}", "$description": "Decorative dividers." },
+        "strong": { "$type": "color", "$value": "{color.brand.pewter}",    "$description": "Control borders (3:1 on canvas, surface and raised)." },
+        "focus":  { "$type": "color", "$value": "{color.brand.marigold}",  "$description": "Focus ring: 2px solid, 2px offset." }
+      },
+      "accent": {
+        "care":         { "$type": "color", "$value": "{color.brand.marigold}",       "$description": "Care moments, CTAs." },
+        "care-soft":    { "$type": "color", "$value": "{color.brand.marigold-night}", "$description": "Soft care ground." },
+        "ai":           { "$type": "color", "$value": "{color.brand.lilac}",          "$description": "Sense AI only." },
+        "ai-soft":      { "$type": "color", "$value": "{color.brand.lilac-ink}",      "$description": "Soft Sense AI ground." },
+        "success":      { "$type": "color", "$value": "{color.brand.fern}",           "$description": "Done, saved, healthy." },
+        "success-soft": { "$type": "color", "$value": "{color.brand.moss-night}",     "$description": "Soft success ground." }
+      },
+      "danger":      { "$type": "color", "$value": "{color.brand.persimmon-light}", "$description": "Overdue, missed, destructive. ADJUSTED: lighter persimmon for dark grounds." },
+      "danger-soft": { "$type": "color", "$value": "{color.brand.persimmon-night}", "$description": "Record-alert card ground." },
+      "action": {
+        "primary-bg":  { "$type": "color", "$value": "{color.brand.frost}",    "$description": "Primary button: inverts to frost in dark mode." },
+        "primary-fg":  { "$type": "color", "$value": "{color.brand.pine-ink}", "$description": "Primary button label; also the label on a danger button." },
+        "accent-bg":   { "$type": "color", "$value": "{color.brand.marigold}", "$description": "Accent button." },
+        "accent-fg":   { "$type": "color", "$value": "{color.brand.pine-ink}", "$description": "Accent button label." },
+        "disabled-bg": { "$type": "color", "$value": "{color.brand.pine}",     "$description": "Disabled button ground." },
+        "disabled-fg": { "$type": "color", "$value": "{color.brand.pewter}",   "$description": "Disabled label." }
+      },
+      "overlay": { "$type": "color", "$value": "#040A08B8", "$description": "Scrim behind sheets and dialogs (72%)." }
+    }
+  },
+
+  "font": {
+    "family": {
+      "$description": "Literal family stacks (--pw-font-*). The brand fonts don't contain the ৳ glyph, so each web stack falls back to Noto Sans Bengali (Google Fonts, bengali subset, loaded only when ৳ appears), which draws it at a matching size; the system fallback renders it tiny on Windows. Native apps get it from the platform (Noto on Android, Kohinoor Bangla on iOS). The web app may map these to next/font.",
+      "display": {
+        "$type": "fontFamily", "$value": ["Bricolage Grotesque", "Noto Sans Bengali", "sans-serif"],
+        "$description": "Display: names, titles, big numbers.",
+        "$extensions": { "app.pawly": { "googleFont": "Bricolage Grotesque", "expoPackage": "@expo-google-fonts/bricolage-grotesque", "expoPrefix": "BricolageGrotesque", "weights": [400, 500, 600, 700, 800] } }
+      },
+      "body": {
+        "$type": "fontFamily", "$value": ["Instrument Sans", "Noto Sans Bengali", "system-ui", "sans-serif"],
+        "$description": "Interface and reading text.",
+        "$extensions": { "app.pawly": { "googleFont": "Instrument Sans", "expoPackage": "@expo-google-fonts/instrument-sans", "expoPrefix": "InstrumentSans", "weights": [400, 500, 600, 700] } }
+      },
+      "mono": {
+        "$type": "fontFamily", "$value": ["DM Mono", "Noto Sans Bengali", "ui-monospace", "monospace"],
+        "$description": "Records: times, doses, IDs, prices, labels.",
+        "$extensions": { "app.pawly": { "googleFont": "DM Mono", "expoPackage": "@expo-google-fonts/dm-mono", "expoPrefix": "DMMono", "weights": [400, 500] } }
+      }
+    }
+  },
+
+  "typography": {
+    "$description": "Type styles. Each style is a group of size, lineHeight, weight, letterSpacing (number, in em) and family. The mobile scale is emitted as --pw-type-<style>-size|-line|-weight|-tracking|-family; the web scale lives in JSON, tailwind.json and tailwind-v4.css only.",
+    "mobile": {
+      "$description": "Phone scale (390pt artboards). Default for the app and for --pw-type-* variables.",
+      "display-xl": {
+        "size": { "$type": "dimension", "$value": "40px" }, "lineHeight": { "$type": "dimension", "$value": "44px" },
+        "weight": { "$type": "fontWeight", "$value": 800 }, "letterSpacing": { "$type": "number", "$value": -0.03, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.display}" }
+      },
+      "display": {
+        "size": { "$type": "dimension", "$value": "34px" }, "lineHeight": { "$type": "dimension", "$value": "36px" },
+        "weight": { "$type": "fontWeight", "$value": 750, "$description": "Variable-font weight on the web; native apps use the 800 static face." }, "letterSpacing": { "$type": "number", "$value": -0.025, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.display}" }
+      },
+      "title": {
+        "size": { "$type": "dimension", "$value": "28px" }, "lineHeight": { "$type": "dimension", "$value": "32px" },
+        "weight": { "$type": "fontWeight", "$value": 700 }, "letterSpacing": { "$type": "number", "$value": -0.02, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.display}" }
+      },
+      "headline": {
+        "size": { "$type": "dimension", "$value": "22px" }, "lineHeight": { "$type": "dimension", "$value": "26px" },
+        "weight": { "$type": "fontWeight", "$value": 700 }, "letterSpacing": { "$type": "number", "$value": -0.015, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.display}" }
+      },
+      "title-sm": {
+        "size": { "$type": "dimension", "$value": "17px" }, "lineHeight": { "$type": "dimension", "$value": "24px" },
+        "weight": { "$type": "fontWeight", "$value": 600 }, "letterSpacing": { "$type": "number", "$value": -0.005, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.body}" }
+      },
+      "body": {
+        "size": { "$type": "dimension", "$value": "15px" }, "lineHeight": { "$type": "dimension", "$value": "22px" },
+        "weight": { "$type": "fontWeight", "$value": 400 }, "letterSpacing": { "$type": "number", "$value": 0, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.body}" }
+      },
+      "body-sm": {
+        "size": { "$type": "dimension", "$value": "13px" }, "lineHeight": { "$type": "dimension", "$value": "18px" },
+        "weight": { "$type": "fontWeight", "$value": 400 }, "letterSpacing": { "$type": "number", "$value": 0, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.body}" }
+      },
+      "label": {
+        "$description": "Mono, uppercase, tracked. Field labels, eyebrows, section headers.",
+        "$extensions": { "app.pawly": { "textTransform": "uppercase" } },
+        "size": { "$type": "dimension", "$value": "11px" }, "lineHeight": { "$type": "dimension", "$value": "16px" },
+        "weight": { "$type": "fontWeight", "$value": 500 }, "letterSpacing": { "$type": "number", "$value": 0.12, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.mono}" }
+      },
+      "caption": {
+        "size": { "$type": "dimension", "$value": "12px" }, "lineHeight": { "$type": "dimension", "$value": "16px" },
+        "weight": { "$type": "fontWeight", "$value": 400 }, "letterSpacing": { "$type": "number", "$value": 0.01, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.body}" }
+      }
+    },
+    "web": {
+      "$description": "Desktop/web scale for the marketing site and the admin app (JSON + Tailwind only).",
+      "display-xl": {
+        "size": { "$type": "dimension", "$value": "64px" }, "lineHeight": { "$type": "dimension", "$value": "68px" },
+        "weight": { "$type": "fontWeight", "$value": 800 }, "letterSpacing": { "$type": "number", "$value": -0.035, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.display}" }
+      },
+      "display": {
+        "size": { "$type": "dimension", "$value": "52px" }, "lineHeight": { "$type": "dimension", "$value": "56px" },
+        "weight": { "$type": "fontWeight", "$value": 750 }, "letterSpacing": { "$type": "number", "$value": -0.03, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.display}" }
+      },
+      "title": {
+        "size": { "$type": "dimension", "$value": "40px" }, "lineHeight": { "$type": "dimension", "$value": "44px" },
+        "weight": { "$type": "fontWeight", "$value": 700 }, "letterSpacing": { "$type": "number", "$value": -0.02, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.display}" }
+      },
+      "headline": {
+        "size": { "$type": "dimension", "$value": "30px" }, "lineHeight": { "$type": "dimension", "$value": "36px" },
+        "weight": { "$type": "fontWeight", "$value": 700 }, "letterSpacing": { "$type": "number", "$value": -0.015, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.display}" }
+      },
+      "title-sm": {
+        "size": { "$type": "dimension", "$value": "20px" }, "lineHeight": { "$type": "dimension", "$value": "28px" },
+        "weight": { "$type": "fontWeight", "$value": 600 }, "letterSpacing": { "$type": "number", "$value": -0.005, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.body}" }
+      },
+      "body": {
+        "size": { "$type": "dimension", "$value": "17px" }, "lineHeight": { "$type": "dimension", "$value": "26px" },
+        "weight": { "$type": "fontWeight", "$value": 400 }, "letterSpacing": { "$type": "number", "$value": 0, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.body}" }
+      },
+      "body-sm": {
+        "size": { "$type": "dimension", "$value": "15px" }, "lineHeight": { "$type": "dimension", "$value": "22px" },
+        "weight": { "$type": "fontWeight", "$value": 400 }, "letterSpacing": { "$type": "number", "$value": 0, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.body}" }
+      },
+      "label": {
+        "$extensions": { "app.pawly": { "textTransform": "uppercase" } },
+        "size": { "$type": "dimension", "$value": "12px" }, "lineHeight": { "$type": "dimension", "$value": "16px" },
+        "weight": { "$type": "fontWeight", "$value": 500 }, "letterSpacing": { "$type": "number", "$value": 0.12, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.mono}" }
+      },
+      "caption": {
+        "size": { "$type": "dimension", "$value": "13px" }, "lineHeight": { "$type": "dimension", "$value": "18px" },
+        "weight": { "$type": "fontWeight", "$value": 400 }, "letterSpacing": { "$type": "number", "$value": 0.01, "$description": "em" },
+        "family": { "$type": "fontFamily", "$value": "{font.family.body}" }
+      }
+    }
+  },
+
+  "space": {
+    "$description": "Spacing scale; the name is the px value (--pw-space-16 = 16px).",
+    "0":  { "$type": "dimension", "$value": "0px" },
+    "2":  { "$type": "dimension", "$value": "2px" },
+    "4":  { "$type": "dimension", "$value": "4px" },
+    "6":  { "$type": "dimension", "$value": "6px" },
+    "8":  { "$type": "dimension", "$value": "8px" },
+    "10": { "$type": "dimension", "$value": "10px" },
+    "12": { "$type": "dimension", "$value": "12px" },
+    "16": { "$type": "dimension", "$value": "16px" },
+    "20": { "$type": "dimension", "$value": "20px" },
+    "24": { "$type": "dimension", "$value": "24px" },
+    "32": { "$type": "dimension", "$value": "32px" },
+    "40": { "$type": "dimension", "$value": "40px" },
+    "48": { "$type": "dimension", "$value": "48px" },
+    "56": { "$type": "dimension", "$value": "56px" },
+    "64": { "$type": "dimension", "$value": "64px" },
+    "80": { "$type": "dimension", "$value": "80px" }
+  },
+
+  "radius": {
+    "$description": "Corner radius.",
+    "xs":   { "$type": "dimension", "$value": "6px",   "$description": "Tags, small badges." },
+    "sm":   { "$type": "dimension", "$value": "10px",  "$description": "Thumbnails, small tiles." },
+    "md":   { "$type": "dimension", "$value": "14px",  "$description": "Swatches, inner tiles." },
+    "lg":   { "$type": "dimension", "$value": "20px",  "$description": "Cards." },
+    "xl":   { "$type": "dimension", "$value": "26px",  "$description": "Large cards, photo cards." },
+    "2xl":  { "$type": "dimension", "$value": "32px",  "$description": "Sheets, hero panels." },
+    "pill": { "$type": "dimension", "$value": "999px", "$description": "Buttons, chips, dock." }
+  },
+
+  "shadow": {
+    "$description": "Elevation 1-4 (--pw-shadow-1..4). `dark` overrides them in the dark theme. Native apps get the first layer as iOS shadow props plus the Android elevation in $extensions.",
+    "1": {
+      "$type": "shadow", "$description": "Cards.",
+      "$value": { "color": "#10261F14", "offsetX": "0px", "offsetY": "1px", "blur": "3px", "spread": "0px" },
+      "$extensions": { "app.pawly": { "androidElevation": 1 } }
+    },
+    "2": {
+      "$type": "shadow", "$description": "Raised: menus, popovers, pressed-up cards.",
+      "$value": { "color": "#10261F1A", "offsetX": "0px", "offsetY": "4px", "blur": "14px", "spread": "0px" },
+      "$extensions": { "app.pawly": { "androidElevation": 4 } }
+    },
+    "3": {
+      "$type": "shadow", "$description": "Floating dock and FAB (as on the artboards: 0 14px 30px pine-ink 25%).",
+      "$value": { "color": "#10261F40", "offsetX": "0px", "offsetY": "14px", "blur": "30px", "spread": "0px" },
+      "$extensions": { "app.pawly": { "androidElevation": 8 } }
+    },
+    "4": {
+      "$type": "shadow", "$description": "Sheets and dialogs.",
+      "$value": [
+        { "color": "#10261F47", "offsetX": "0px", "offsetY": "24px", "blur": "60px", "spread": "0px" },
+        { "color": "#10261F14", "offsetX": "0px", "offsetY": "2px", "blur": "8px", "spread": "0px" }
+      ],
+      "$extensions": { "app.pawly": { "androidElevation": 24 } }
+    },
+    "dark": {
+      "$description": "Dark-theme elevation: black, stronger, same geometry.",
+      "1": {
+        "$type": "shadow", "$value": { "color": "#00000066", "offsetX": "0px", "offsetY": "1px", "blur": "3px", "spread": "0px" },
+        "$extensions": { "app.pawly": { "androidElevation": 1 } }
+      },
+      "2": {
+        "$type": "shadow", "$value": { "color": "#00000073", "offsetX": "0px", "offsetY": "4px", "blur": "14px", "spread": "0px" },
+        "$extensions": { "app.pawly": { "androidElevation": 4 } }
+      },
+      "3": {
+        "$type": "shadow", "$value": { "color": "#0000008C", "offsetX": "0px", "offsetY": "14px", "blur": "30px", "spread": "0px" },
+        "$extensions": { "app.pawly": { "androidElevation": 8 } }
+      },
+      "4": {
+        "$type": "shadow",
+        "$value": [
+          { "color": "#00000099", "offsetX": "0px", "offsetY": "24px", "blur": "60px", "spread": "0px" },
+          { "color": "#0000004D", "offsetX": "0px", "offsetY": "2px", "blur": "8px", "spread": "0px" }
+        ],
+        "$extensions": { "app.pawly": { "androidElevation": 24 } }
+      }
+    }
+  },
+
+  "grid": {
+    "$description": "Layout grids. Margin = outer gutter at the screen edge; gutter = space between columns; maxWidth = content cap (centred).",
+    "mobile": {
+      "columns":  { "$type": "number",    "$value": 4 },
+      "margin":   { "$type": "dimension", "$value": "16px", "$description": "Artboards use 16-20px side gutters; 16 is the minimum." },
+      "gutter":   { "$type": "dimension", "$value": "12px" },
+      "maxWidth": { "$type": "dimension", "$value": "560px", "$description": "Fluid below this; keeps single-column screens readable on large phones and foldables." }
+    },
+    "tablet": {
+      "columns":  { "$type": "number",    "$value": 8 },
+      "margin":   { "$type": "dimension", "$value": "24px" },
+      "gutter":   { "$type": "dimension", "$value": "16px" },
+      "maxWidth": { "$type": "dimension", "$value": "960px" }
+    },
+    "web": {
+      "columns":  { "$type": "number",    "$value": 12 },
+      "margin":   { "$type": "dimension", "$value": "32px" },
+      "gutter":   { "$type": "dimension", "$value": "24px" },
+      "maxWidth": { "$type": "dimension", "$value": "1200px" }
+    }
+  },
+
+  "breakpoint": {
+    "$description": "Min-width breakpoints. mobile 0-599 (4 col), tablet 600-1023 (8 col), web 1024+ (12 col), wide 1440+ (12 col, max width).",
+    "mobile": { "$type": "dimension", "$value": "0px" },
+    "tablet": { "$type": "dimension", "$value": "600px" },
+    "web":    { "$type": "dimension", "$value": "1024px" },
+    "wide":   { "$type": "dimension", "$value": "1440px" }
+  },
+
+  "motion": {
+    "$description": "Calm, short motion. Honour prefers-reduced-motion: drop transforms and keep only opacity, or no animation.",
+    "duration": {
+      "fast": { "$type": "duration", "$value": "150ms", "$description": "Press states, toggles, colour changes." },
+      "base": { "$type": "duration", "$value": "220ms", "$description": "Most transitions: chips, tabs, toasts." },
+      "slow": { "$type": "duration", "$value": "320ms", "$description": "Sheets, dialogs, page-level moves." }
+    },
+    "easing": {
+      "standard": { "$type": "cubicBezier", "$value": [0.2, 0.8, 0.2, 1], "$description": "Default ease (quick start, soft landing)." }
+    }
+  }
+}
