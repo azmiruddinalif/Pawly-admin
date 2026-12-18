@@ -12,6 +12,8 @@ import { navigation, type NavItem } from "@/config/navigation";
 import { signOut, USE_SAMPLE_DATA } from "@/lib/api/client";
 import { overviewQuery, type Overview } from "@/lib/api/queries";
 import { useCurrentAdmin } from "@/lib/auth/current-admin";
+import { usePermissions } from "@/lib/auth/use-permissions";
+import { useSession } from "@/lib/auth/use-session";
 import { cn } from "@/lib/cn";
 
 /** Live queue counts for the nav badges; sample mode keeps the prototype's numbers. */
@@ -34,7 +36,20 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const router = useRouter();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const admin = useCurrentAdmin();
-  const { data: overview } = useQuery(overviewQuery());
+  const { access, can } = usePermissions();
+  const session = useSession();
+  // Queue counts come from analytics; roles without it just don't get badges.
+  const { data: overview } = useQuery({ ...overviewQuery(), enabled: !USE_SAMPLE_DATA && can("analytics:read") });
+  const sections = navigation
+    .map((section) => ({ ...section, items: section.items.filter((item) => access(item.href) !== "none") }))
+    .filter((section) => section.items.length > 0);
+  const twoFactorNote = USE_SAMPLE_DATA
+    ? " · 2FA on"
+    : session?.twoFactor === "verified"
+      ? " · 2FA on"
+      : session?.twoFactor === "unsupported"
+        ? " · 2FA not available"
+        : "";
 
   return (
     <div className="flex h-full flex-col bg-pw-brand-pine-ink text-pw-brand-frost">
@@ -45,7 +60,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:thin] [scrollbar-color:var(--color-pw-brand-pine-line)_transparent]">
-        {navigation.map((section) => (
+        {sections.map((section) => (
           <div key={section.label} className="mt-2.5 first:mt-0">
             <p className="px-3 pb-1 font-mono text-[10.5px] tracking-[0.12em] text-pw-brand-mist/80 uppercase">
               {section.label}
@@ -55,6 +70,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 const Icon = item.icon;
                 const badge = badgeFor(item, overview);
+                const readOnly = access(item.href) === "view";
                 return (
                   <li key={item.href}>
                     <Link
@@ -84,9 +100,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                           <span className="sr-only"> waiting</span>
                         </span>
                       )}
-                      {item.restricted && (
-                        <Lock className="size-3.5 text-pw-brand-mist/70" aria-label="Restricted" />
-                      )}
+                      {readOnly && <Lock className="size-3.5 text-pw-brand-mist/70" aria-label="View only" />}
                     </Link>
                   </li>
                 );
@@ -101,7 +115,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-[14px] font-semibold text-white">{admin?.name ?? "\u00a0"}</p>
           <p className="truncate text-[12px] text-pw-brand-mist">
-            {admin ? (USE_SAMPLE_DATA ? `${admin.role} · 2FA on` : admin.role) : "\u00a0"}
+            {admin ? `${admin.role}${twoFactorNote}` : "\u00a0"}
           </p>
         </div>
         <button
@@ -118,7 +132,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           description={
             USE_SAMPLE_DATA
               ? "You’ll need your password and a 6-digit code to sign in again."
-              : "You’ll need your email and password to sign in again."
+              : "You’ll need your password and a code from your authenticator app to sign in again."
           }
           confirmLabel="Sign out"
           onCancel={() => setConfirmSignOut(false)}

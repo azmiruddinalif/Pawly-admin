@@ -1,9 +1,8 @@
 "use client";
 
 import { USE_SAMPLE_DATA } from "@/lib/api/client";
-import { roleLabel } from "@/lib/format";
+import { primaryStaffRole, ROLE_LABELS } from "@/config/permissions";
 import { currentAdmin as sampleAdmin } from "@/lib/sample-data";
-import { ADMIN_ROLES } from "./session";
 import { useSession } from "./use-session";
 
 export type CurrentAdmin = { name: string; firstName: string; role: string };
@@ -15,6 +14,6 @@ export function useCurrentAdmin(): CurrentAdmin | null {
   if (!session) return null;
   const { user } = session;
   const name = user.displayName?.trim() || user.username || user.email || "Admin";
-  const role = ADMIN_ROLES.find((r) => user.roles.includes(r));
-  return { name, firstName: name.split(/\s+/)[0]!, role: role ? roleLabel(role) : "Admin" };
+  const role = primaryStaffRole(user.roles);
+  return { name, firstName: name.split(/\s+/)[0]!, role: role ? ROLE_LABELS[role] : "Admin" };
 }

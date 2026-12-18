@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import {
   columnFilteringFeature,
+  columnVisibilityFeature,
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
@@ -35,6 +36,7 @@ import { toCsv, downloadCsv } from "./csv";
 /** Features every admin table gets. Kept at module scope so they stay stable. */
 export const dataTableFeatures = tableFeatures({
   columnFilteringFeature,
+  columnVisibilityFeature,
   globalFilteringFeature,
   rowSortingFeature,
   rowPaginationFeature,
@@ -67,7 +69,15 @@ type DataTableProps<TData extends RowData> = {
   pageSize?: number;
   isLoading?: boolean;
   emptyMessage?: string;
+  /** Replaces `emptyMessage` with richer content (e.g. a "Clear filters" button). */
+  emptyState?: React.ReactNode;
   getRowId?: (row: TData) => string;
+  /** Columns kept for search and CSV export but not shown. */
+  hiddenColumns?: string[];
+  /** Makes rows clickable (and focusable, opening on Enter). */
+  onRowClick?: (row: TData) => void;
+  /** Extra controls in the toolbar, before "Export CSV". */
+  toolbar?: React.ReactNode;
 };
 
 export function DataTable<TData extends RowData>({
@@ -79,7 +89,11 @@ export function DataTable<TData extends RowData>({
   pageSize = 10,
   isLoading,
   emptyMessage = "Nothing matches these filters.",
+  emptyState,
   getRowId,
+  hiddenColumns,
+  onRowClick,
+  toolbar,
 }: DataTableProps<TData>) {
   const table = useTable({
     features: dataTableFeatures,
@@ -87,7 +101,10 @@ export function DataTable<TData extends RowData>({
     data,
     getRowId: getRowId ? (row) => getRowId(row) : undefined,
     globalFilterFn: "includesString",
-    initialState: { pagination: { pageIndex: 0, pageSize } },
+    initialState: {
+      pagination: { pageIndex: 0, pageSize },
+      columnVisibility: Object.fromEntries((hiddenColumns ?? []).map((id) => [id, false])),
+    },
   });
 
   const { globalFilter, columnFilters, pagination } = table.state;
@@ -97,7 +114,8 @@ export function DataTable<TData extends RowData>({
   const last = Math.min(filteredCount, (pagination.pageIndex + 1) * pagination.pageSize);
 
   function exportCsv() {
-    const leafColumns = table.getAllLeafColumns();
+    // Display-only columns (buttons) have no value to export.
+    const leafColumns = table.getAllLeafColumns().filter((c) => c.accessorFn);
     const header = leafColumns.map((c) =>
       typeof c.columnDef.header === "string" ? c.columnDef.header : c.id,
     );
@@ -154,6 +172,7 @@ export function DataTable<TData extends RowData>({
             <X className="size-4" aria-hidden /> Clear
           </Button>
         )}
+        {toolbar}
         {exportFileName && (
           <Button variant="secondary" onClick={exportCsv} disabled={filteredCount === 0} className="ml-auto">
             <Download className="size-4" aria-hidden /> Export CSV
@@ -205,7 +224,7 @@ export function DataTable<TData extends RowData>({
             {isLoading ? (
               Array.from({ length: 5 }, (_, i) => (
                 <tr key={i} className="border-b border-pw-border-subtle last:border-0">
-                  {table.getAllLeafColumns().map((c) => (
+                  {table.getVisibleLeafColumns().map((c) => (
                     <td key={c.id} className="px-4 py-3.5">
                       <span className="block h-3.5 w-3/4 animate-pulse rounded-pw-xs bg-pw-brand-sage" />
                     </td>
@@ -214,14 +233,27 @@ export function DataTable<TData extends RowData>({
               ))
             ) : table.getRowModel().rows.length === 0 ? (
               <tr>
-                <td colSpan={table.getAllLeafColumns().length} className="px-4 py-12 text-center text-pw-text-secondary">
-                  {emptyMessage}
+                <td colSpan={table.getVisibleLeafColumns().length} className="px-4 py-12 text-center text-pw-text-secondary">
+                  {emptyState ?? emptyMessage}
                 </td>
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="border-b border-pw-border-subtle last:border-0 hover:bg-admin-canvas">
-                  {row.getAllCells().map((cell) => (
+                <tr
+                  key={row.id}
+                  className={cn(
+                    "border-b border-pw-border-subtle last:border-0 hover:bg-admin-canvas",
+                    onRowClick && "cursor-pointer focus-visible:bg-admin-canvas focus-visible:outline-none",
+                  )}
+                  {...(onRowClick && {
+                    tabIndex: 0,
+                    onClick: () => onRowClick(row.original),
+                    onKeyDown: (e: React.KeyboardEvent) => {
+                      if (e.key === "Enter" && e.target === e.currentTarget) onRowClick(row.original);
+                    },
+                  })}
+                >
+                  {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="px-4 py-3 align-middle">
                       <table.FlexRender cell={cell} />
                     </td>

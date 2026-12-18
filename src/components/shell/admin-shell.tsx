@@ -3,25 +3,35 @@
 import { LoaderCircle, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { breadcrumbsFor } from "@/config/navigation";
 import { USE_SAMPLE_DATA } from "@/lib/api/client";
-import { getSession } from "@/lib/auth/session";
+import { getSession, type AdminSession } from "@/lib/auth/session";
+import { usePermissions } from "@/lib/auth/use-permissions";
 import { useSession } from "@/lib/auth/use-session";
+import { useSessionTimeout } from "@/lib/auth/use-session-timeout";
+import { NoAccess } from "./no-access";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
+/** Signed in with a password and, where the API supports it, an authenticator code. */
+const isComplete = (s: AdminSession | null) => s !== null && s.twoFactor !== "pending";
+
 /**
  * Admin layout: fixed sidebar on laptops (≥1024px), slide-in drawer below that.
- * Pages render only for a signed-in admin; anyone else is sent to sign in.
+ * Pages render only for a fully signed-in admin whose role can open them.
  */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const session = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const signedIn = USE_SAMPLE_DATA || session !== null;
+  const { access } = usePermissions();
+  const signedIn = USE_SAMPLE_DATA || isComplete(session);
+
+  useSessionTimeout(!USE_SAMPLE_DATA && signedIn);
 
   useEffect(() => {
-    if (!USE_SAMPLE_DATA && !getSession()) {
+    if (!USE_SAMPLE_DATA && !isComplete(getSession())) {
       router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
     }
   }, [session, pathname, router]);
@@ -35,6 +45,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
+
+  const blocked = access(pathname) === "none";
 
   return (
     <div className="min-h-dvh bg-admin-canvas lg:grid lg:grid-cols-[256px_1fr]">
@@ -66,7 +78,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-col">
         <Topbar onOpenMenu={() => setMenuOpen(true)} />
-        <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
+          {blocked ? <NoAccess label={breadcrumbsFor(pathname).at(-1) ?? "this page"} /> : children}
+        </main>
       </div>
     </div>
   );

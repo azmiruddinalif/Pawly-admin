@@ -1,5 +1,5 @@
 import createClient, { type Middleware } from "openapi-fetch";
-import { getSession, sessionFromTokens, setSession, type AuthTokens } from "@/lib/auth/session";
+import { getSession, setSession, withAccessToken, type AuthTokens } from "@/lib/auth/session";
 import type { components, paths } from "./schema";
 
 /**
@@ -17,6 +17,8 @@ export type ApiErrorBody = Schemas["ErrorResponseDto"];
 
 export class ApiError extends Error {
   readonly code: string | undefined;
+  /** Structured details some errors carry, e.g. `{ triesLeft }`. */
+  readonly details: Record<string, unknown> | undefined;
   constructor(
     readonly status: number,
     readonly body: unknown,
@@ -30,6 +32,7 @@ export class ApiError extends Error {
     );
     this.name = "ApiError";
     this.code = b.error;
+    this.details = (b.data ?? undefined) as Record<string, unknown> | undefined;
   }
 }
 
@@ -51,7 +54,9 @@ export function refreshAccessToken(): Promise<string | null> {
         return null;
       }
       const { data } = (await res.json()) as { data: AuthTokens };
-      setSession(sessionFromTokens(data, session.user));
+      // Re-read: the session may have changed (e.g. 2FA verified) while this was in flight.
+      const current = getSession();
+      if (current) setSession(withAccessToken(current, data));
       return data.accessToken;
     } catch {
       return null;
@@ -62,7 +67,16 @@ export function refreshAccessToken(): Promise<string | null> {
   return refreshing;
 }
 
-const isAuthCall = (url: string) => new URL(url, "http://x").pathname.startsWith("/api/v1/auth/");
+/** Auth calls that carry their own credentials (or none): no Bearer token, no refresh-and-retry. */
+const isAuthCall = (url: string) => {
+  const path = new URL(url, "http://x").pathname;
+  return (
+    path.startsWith("/api/v1/auth/") &&
+    !path.startsWith("/api/v1/auth/2fa") &&
+    !path.startsWith("/api/v1/auth/sessions") &&
+    path !== "/api/v1/auth/me"
+  );
+};
 
 const authMiddleware: Middleware = {
   async onRequest({ request }) {
@@ -76,7 +90,20 @@ const authMiddleware: Middleware = {
     return request;
   },
   async onResponse({ request, response }) {
-    if (response.status !== 401 || typeof window === "undefined" || isAuthCall(request.url)) return response;
+    if (typeof window === "undefined") return response;
+    // The API wants an authenticator code again: send the admin back to the code step.
+    if (response.status === 403) {
+      const body = (await response
+        .clone()
+        .json()
+        .catch(() => null)) as Partial<ApiErrorBody> | null;
+      const session = getSession();
+      if (body?.error === "TWO_FACTOR_REQUIRED" && session?.twoFactor === "verified") {
+        setSession({ ...session, twoFactor: "pending" });
+      }
+      return response;
+    }
+    if (response.status !== 401 || isAuthCall(request.url)) return response;
     const token = await refreshAccessToken();
     // Only reads are retried: a request body can't be sent twice.
     if (!token || request.method !== "GET") return response;

@@ -8,7 +8,7 @@ function findItem(section: string) {
 }
 
 /** Sections with their own routes are left out (they have real pages). */
-const BUILT = new Set(["/dashboard", "/audit-log"]);
+const BUILT = new Set(["/dashboard", "/audit-log", "/settings"]);
 
 export function generateStaticParams() {
   return navigation

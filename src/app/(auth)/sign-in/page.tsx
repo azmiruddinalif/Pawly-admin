@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { List, Lock, ShieldCheck } from "lucide-react";
 import { AdminLogo } from "@/components/brand/logo";
 import { DhakaTime } from "@/components/dhaka-time";
@@ -76,10 +77,16 @@ export default function SignInPage() {
       {/* Form panel */}
       <main className="relative flex flex-col bg-admin-canvas px-4 py-6 sm:px-8">
         <p className="text-right text-[13.5px] text-pw-text-secondary">
-          No account? <span className="font-semibold text-pw-text-primary">Ask a Super admin to invite you.</span>
+          No access? <span className="font-semibold text-pw-text-primary">Ask a Super admin to add you to the team.</span>
         </p>
         <div className="flex flex-1 items-center justify-center py-10">
-          <SignInForm />
+          <Suspense
+            fallback={
+              <div className="h-[460px] w-full max-w-[420px] animate-pulse rounded-pw-xl border border-pw-border-subtle bg-pw-bg-surface" />
+            }
+          >
+            <SignInForm />
+          </Suspense>
         </div>
         <p className="text-center font-mono text-[11.5px] text-pw-text-secondary">
           Pawly Admin · <DhakaTime kind="date" /> · Dhaka (GMT+6)

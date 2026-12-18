@@ -816,6 +816,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/2fa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Two-step verification status of the signed-in account
+         * @description Call after password sign-in. Staff with `enabled: false` set it up (`/setup`, `/enable`); with `enabled: true` and `verified: false` they enter a code (`/verify`).
+         */
+        get: operations["TwoFactorController_status_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/2fa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start authenticator-app setup (staff only)
+         * @description Returns a new secret and otpauth link for the QR code. Nothing changes until `/enable`.
+         */
+        post: operations["TwoFactorController_setup_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/2fa/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm the first code and turn two-step verification on
+         * @description Returns ten one-time backup codes (shown once) and a new access token for this session that works on admin routes.
+         */
+        post: operations["TwoFactorController_enable_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/2fa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign-in step 2: enter an authenticator or backup code
+         * @description Returns a new access token for this session that works on admin routes for 12 hours; keep the refresh token. Five wrong codes lock verification for 30 minutes.
+         */
+        post: operations["TwoFactorController_verify_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/2fa/backup-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace the backup codes (needs a verified session) */
+        post: operations["TwoFactorController_regenerate_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/households": {
         parameters: {
             query?: never;
@@ -3977,6 +4074,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{userId}/two-factor/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset two-step verification (super admin only; signs the user out everywhere)
+         * @description For a lost phone: the person sets up an authenticator app again at their next sign-in.
+         */
+        post: operations["PlatformAdminController_resetTwoFactor_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit-logs": {
         parameters: {
             query?: never;
@@ -5183,6 +5300,94 @@ export interface components {
             newPassword: string;
             /** @example N3w-secret-pass */
             confirmPassword: string;
+        };
+        TwoFactorStatusDto: {
+            /** @description An authenticator app is set up */
+            enabled: boolean;
+            /** @description Staff accounts must use two-step verification for admin tools */
+            required: boolean;
+            /** @description This session passed two-step verification within the last 12 hours */
+            verified: boolean;
+            /** @description Unused backup codes */
+            backupCodesLeft: number;
+            /**
+             * Format: date-time
+             * @description Set while too many wrong codes lock verification
+             */
+            lockedUntil: string | null;
+        };
+        TwoFactorSetupDto: {
+            /**
+             * @description Base32 secret to type into the app when the QR code can't be scanned
+             * @example JBSWY3DPEHPK3PXP
+             */
+            secret: string;
+            /**
+             * @description Link to show as a QR code
+             * @example otpauth://totp/Pawly%20Admin:ops%40pawly.app?secret=…
+             */
+            otpauthUrl: string;
+        };
+        TwoFactorEnabledDto: {
+            /**
+             * @description Ten one-time codes, shown once: ask the admin to save them
+             * @example [
+             *       "ABCD-2345"
+             *     ]
+             */
+            backupCodes: string[];
+            /** @description New access token for this session; keep the current refresh token */
+            accessToken: string;
+            /** @example Bearer */
+            tokenType: string;
+            /**
+             * @description Access token lifetime in seconds
+             * @example 900
+             */
+            expiresIn: number;
+            /** @description Unused backup codes after this sign-in */
+            backupCodesLeft: number;
+        };
+        TwoFactorCodeDto: {
+            /**
+             * @description 6-digit code from the authenticator app
+             * @example 492039
+             */
+            code: string;
+        };
+        TwoFactorVerifiedDto: {
+            /** @description New access token for this session; keep the current refresh token */
+            accessToken: string;
+            /** @example Bearer */
+            tokenType: string;
+            /**
+             * @description Access token lifetime in seconds
+             * @example 900
+             */
+            expiresIn: number;
+            /** @description Unused backup codes after this sign-in */
+            backupCodesLeft: number;
+        };
+        TwoFactorVerifyDto: {
+            /**
+             * @description 6-digit code from the authenticator app (or send backupCode)
+             * @example 492039
+             */
+            code?: string;
+            /**
+             * @description One of the one-time backup codes
+             * @example ABCD-2345
+             */
+            backupCode?: string;
+        };
+        TwoFactorBackupCodesDto: {
+            /**
+             * @description Ten new one-time codes; the old ones stop working
+             * @example [
+             *       "ABCD-2345"
+             *     ]
+             */
+            backupCodes: string[];
         };
         HouseholdSummaryDto: {
             id: string;
@@ -8261,8 +8466,50 @@ export interface components {
             body: string;
             attachmentFileIds?: string[];
         };
+        AdminUserDto: {
+            roles: ("PET_PARENT" | "VET" | "CLINIC_STAFF" | "SELLER" | "SUPER_ADMIN" | "OPS" | "SUPPORT" | "FINANCE" | "CONTENT")[];
+            id: string;
+            username: string;
+            displayName: string | null;
+            email: string | null;
+            phone: string | null;
+            isSuspended: boolean;
+            city: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastSeenAt: string | null;
+            /** Format: date-time */
+            deletionRequestedAt: string | null;
+            /** @description An authenticator app is set up (required for staff) */
+            twoFactorEnabled: boolean;
+            /** @description Unused two-step verification backup codes */
+            twoFactorBackupCodesLeft: number;
+        };
+        AdminUserListDto: {
+            items: components["schemas"]["AdminUserDto"][];
+            /** @description Matches before paging */
+            total: number;
+        };
         AdminUserDetailDto: {
             roles: ("PET_PARENT" | "VET" | "CLINIC_STAFF" | "SELLER" | "SUPER_ADMIN" | "OPS" | "SUPPORT" | "FINANCE" | "CONTENT")[];
+            id: string;
+            username: string;
+            displayName: string | null;
+            email: string | null;
+            phone: string | null;
+            isSuspended: boolean;
+            city: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastSeenAt: string | null;
+            /** Format: date-time */
+            deletionRequestedAt: string | null;
+            /** @description An authenticator app is set up (required for staff) */
+            twoFactorEnabled: boolean;
+            /** @description Unused two-step verification backup codes */
+            twoFactorBackupCodesLeft: number;
             /** Format: date-time */
             emailVerifiedAt: string | null;
             /** Format: date-time */
@@ -8285,19 +8532,6 @@ export interface components {
             };
             vetProfileId: string | null;
             sellerId: string | null;
-            id: string;
-            username: string;
-            displayName: string | null;
-            email: string | null;
-            phone: string | null;
-            isSuspended: boolean;
-            city: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            lastSeenAt: string | null;
-            /** Format: date-time */
-            deletionRequestedAt: string | null;
         };
         UpdateRolesDto: {
             roles: ("PET_PARENT" | "VET" | "CLINIC_STAFF" | "SELLER" | "SUPER_ADMIN" | "OPS" | "SUPPORT" | "FINANCE" | "CONTENT")[];
@@ -10320,6 +10554,207 @@ export interface operations {
             };
             /** @description OTP_INCORRECT, OTP_INVALID_OR_EXPIRED or PASSWORD_MISMATCH */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TwoFactorController_status_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        success: boolean;
+                        /** @example Two-step verification status */
+                        message: string;
+                        data: components["schemas"]["TwoFactorStatusDto"];
+                    };
+                };
+            };
+        };
+    };
+    TwoFactorController_setup_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Secret for the authenticator app */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        success: boolean;
+                        /** @example Scan the QR code */
+                        message: string;
+                        data: components["schemas"]["TwoFactorSetupDto"];
+                    };
+                };
+            };
+            /** @description TWO_FACTOR_STAFF_ONLY */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description TWO_FACTOR_ALREADY_ENABLED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TwoFactorController_enable_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwoFactorCodeDto"];
+            };
+        };
+        responses: {
+            /** @description Enabled */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        success: boolean;
+                        /** @example Two-step verification is on */
+                        message: string;
+                        data: components["schemas"]["TwoFactorEnabledDto"];
+                    };
+                };
+            };
+            /** @description TWO_FACTOR_CODE_INCORRECT or TWO_FACTOR_SETUP_NOT_STARTED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description TWO_FACTOR_LOCKED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TwoFactorController_verify_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwoFactorVerifyDto"];
+            };
+        };
+        responses: {
+            /** @description Verified */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        success: boolean;
+                        /** @example Code accepted */
+                        message: string;
+                        data: components["schemas"]["TwoFactorVerifiedDto"];
+                    };
+                };
+            };
+            /** @description TWO_FACTOR_CODE_INCORRECT or TWO_FACTOR_NOT_ENABLED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description TWO_FACTOR_LOCKED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TwoFactorController_regenerate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description New codes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        success: boolean;
+                        /** @example New backup codes */
+                        message: string;
+                        data: components["schemas"]["TwoFactorBackupCodesDto"];
+                    };
+                };
+            };
+            /** @description TWO_FACTOR_REQUIRED */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -19068,6 +19503,8 @@ export interface operations {
                 q?: string;
                 role?: "PET_PARENT" | "VET" | "CLINIC_STAFF" | "SELLER" | "SUPER_ADMIN" | "OPS" | "SUPPORT" | "FINANCE" | "CONTENT";
                 suspended?: "true" | "false";
+                /** @description "true": only staff (super admin, ops, support, finance, content), for the team list */
+                staff?: "true";
                 limit?: number;
                 offset?: number;
             };
@@ -19077,11 +19514,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Users */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        success: boolean;
+                        /** @example Users retrieved */
+                        message: string;
+                        data: components["schemas"]["AdminUserListDto"];
+                    };
+                };
             };
             /** @description FORBIDDEN: requires users:read */
             403: {
@@ -19266,6 +19712,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description FORBIDDEN: requires users:write */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    PlatformAdminController_resetTwoFactor_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reset */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example true */
+                        success: boolean;
+                        /** @example Two-step verification reset */
+                        message: string;
+                        /** @example null */
+                        data: Record<string, unknown> | null;
+                    };
+                };
             };
             /** @description FORBIDDEN: requires users:write */
             403: {
