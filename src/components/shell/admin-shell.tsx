@@ -9,8 +9,8 @@ import { getSession, type AdminSession } from "@/lib/auth/session";
 import { usePermissions } from "@/lib/auth/use-permissions";
 import { useSession } from "@/lib/auth/use-session";
 import { useSessionTimeout } from "@/lib/auth/use-session-timeout";
-import { NoAccess, NotSuperAdmin } from "./no-access";
-import { Sidebar, type PanelVariant } from "./sidebar";
+import { NoAccess } from "./no-access";
+import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
 /** Signed in with a password and, where the API supports it, an authenticator code. */
@@ -19,25 +19,22 @@ const isComplete = (s: AdminSession | null) => s !== null && s.twoFactor !== "pe
 /**
  * Admin layout: fixed sidebar on laptops (≥1024px), slide-in drawer below that.
  * Pages render only for a fully signed-in admin whose role can open them.
- * The `super` variant is the Super admin console: its own menu and sign-in, Super admins only.
  */
-export function AdminShell({ children, variant = "admin" }: { children: React.ReactNode; variant?: PanelVariant }) {
-  const inConsole = variant === "super";
-  const signInPath = inConsole ? "/super-admin/sign-in" : "/sign-in";
+export function AdminShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const session = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const { access, isSuperAdmin } = usePermissions();
+  const { access } = usePermissions();
   const signedIn = USE_SAMPLE_DATA || isComplete(session);
 
-  useSessionTimeout(!USE_SAMPLE_DATA && signedIn, signInPath);
+  useSessionTimeout(!USE_SAMPLE_DATA && signedIn);
 
   useEffect(() => {
     if (!USE_SAMPLE_DATA && !isComplete(getSession())) {
-      router.replace(`${signInPath}?next=${encodeURIComponent(pathname)}`);
+      router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
     }
-  }, [session, pathname, router, signInPath]);
+  }, [session, pathname, router]);
 
   if (!signedIn) {
     return (
@@ -49,12 +46,12 @@ export function AdminShell({ children, variant = "admin" }: { children: React.Re
     );
   }
 
-  const blocked = inConsole ? !isSuperAdmin : access(pathname) === "none";
+  const blocked = access(pathname) === "none";
 
   return (
     <div className="min-h-dvh bg-admin-canvas lg:grid lg:grid-cols-[256px_1fr]">
       <aside className="sticky top-0 hidden h-dvh lg:block">
-        <Sidebar variant={variant} />
+        <Sidebar />
       </aside>
 
       {menuOpen && (
@@ -66,7 +63,7 @@ export function AdminShell({ children, variant = "admin" }: { children: React.Re
             onClick={() => setMenuOpen(false)}
           />
           <div className="relative h-full w-[272px] shadow-pw-4">
-            <Sidebar variant={variant} onNavigate={() => setMenuOpen(false)} />
+            <Sidebar onNavigate={() => setMenuOpen(false)} />
             <button
               type="button"
               aria-label="Close navigation"
@@ -82,15 +79,7 @@ export function AdminShell({ children, variant = "admin" }: { children: React.Re
       <div className="flex min-w-0 flex-col">
         <Topbar onOpenMenu={() => setMenuOpen(true)} />
         <main className="flex-1 px-4 py-6 lg:px-8 lg:py-8">
-          {blocked ? (
-            inConsole ? (
-              <NotSuperAdmin />
-            ) : (
-              <NoAccess label={breadcrumbsFor(pathname).at(-1) ?? "this page"} />
-            )
-          ) : (
-            children
-          )}
+          {blocked ? <NoAccess label={breadcrumbsFor(pathname).at(-1) ?? "this page"} /> : children}
         </main>
       </div>
     </div>

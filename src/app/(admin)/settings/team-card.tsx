@@ -8,7 +8,15 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
-import { primaryStaffRole, ROLE_LABELS, STAFF_ROLES } from "@/config/permissions";
+import {
+  customPermissionsOf,
+  effectivePermissions,
+  primaryStaffRole,
+  ROLE_LABELS,
+  ROLE_PERMISSIONS,
+  samePermissions,
+  STAFF_ROLES,
+} from "@/config/permissions";
 import type { AdminUser } from "@/lib/api/team";
 import { usePermissions } from "@/lib/auth/use-permissions";
 import { formatLastActive, personName } from "@/lib/format";
@@ -20,6 +28,8 @@ type Row = {
   email: string;
   isYou: boolean;
   role: string;
+  /** A Super admin ticked different permissions from the role's defaults. */
+  customPermissions: boolean;
   twoFactor: string;
   backupCodesLeft: number;
   lastActive: string;
@@ -37,6 +47,11 @@ function toRow(user: AdminUser, myId: string | undefined): Row {
     email: user.email ?? user.username,
     isYou: user.id === myId,
     role: role ? ROLE_LABELS[role] : "—",
+    customPermissions:
+      !!role &&
+      role !== "SUPER_ADMIN" &&
+      customPermissionsOf(user) !== null &&
+      !samePermissions(effectivePermissions(user.roles, customPermissionsOf(user)), ROLE_PERMISSIONS[role]),
     // An API from before KAN-173 has no 2FA fields.
     twoFactor: user.twoFactorEnabled === undefined ? "Not available" : user.twoFactorEnabled ? "On" : "Not set up",
     backupCodesLeft: user.twoFactorBackupCodesLeft ?? 0,
@@ -83,7 +98,12 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
         header: "Role",
         filterFn: "equalsString",
         sortFn: (a, b) => roleOrder(a.original.role) - roleOrder(b.original.role),
-        cell: ({ getValue }) => <Badge tone={getValue() === "Super admin" ? "ai" : "neutral"}>{getValue()}</Badge>,
+        cell: ({ row, getValue }) => (
+          <span className="flex flex-wrap items-center gap-1.5">
+            <Badge tone={getValue() === "Super admin" ? "ai" : "neutral"}>{getValue()}</Badge>
+            {row.original.customPermissions && <Badge tone="care">Custom permissions</Badge>}
+          </span>
+        ),
       },
       {
         accessorKey: "twoFactor",

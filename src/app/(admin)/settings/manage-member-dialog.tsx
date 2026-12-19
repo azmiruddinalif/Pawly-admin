@@ -10,11 +10,22 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
-import { primaryStaffRole, ROLE_LABELS, STAFF_ROLES, type StaffRole } from "@/config/permissions";
+import {
+  customPermissionsOf,
+  effectivePermissions,
+  primaryStaffRole,
+  ROLE_LABELS,
+  ROLE_PERMISSIONS,
+  samePermissions,
+  STAFF_ROLES,
+  type Permission,
+  type StaffRole,
+} from "@/config/permissions";
 import {
   resetTwoFactor,
   revokeSessions,
   rolesWith,
+  setPermissions,
   setRoles,
   suspendUser,
   teamKeys,
@@ -23,9 +34,11 @@ import {
 } from "@/lib/api/team";
 import { usePermissions } from "@/lib/auth/use-permissions";
 import { personName } from "@/lib/format";
+import { PermissionChecklist } from "./permission-checklist";
 
 type Pending =
   | { kind: "role"; role: StaffRole }
+  | { kind: "permissions"; permissions: Permission[] }
   | { kind: "reset2fa" }
   | { kind: "signout" }
   | { kind: "deactivate" }
@@ -60,6 +73,8 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
   const [done, setDone] = useState<string | null>(null);
   const currentRole = member ? primaryStaffRole(member.roles) : undefined;
   const [role, setRole] = useState<StaffRole | undefined>(currentRole);
+  /** Unsaved ticks; null shows what they can do now. */
+  const [permissions, setPermissionsState] = useState<Set<Permission> | null>(null);
   const reasonForm = useForm<{ reason: string }>({
     resolver: zodResolver(reasonSchema),
     defaultValues: { reason: "" },
@@ -73,6 +88,10 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
         case "role":
           await setRoles(member.id, rolesWith(member, action.role));
           return `${name} is now ${ROLE_LABELS[action.role]}. They were signed out, and get the new permissions when they sign back in.`;
+        case "permissions":
+          // Before the backend update this throws PermissionsNotSupportedError, whose message says so.
+          await setPermissions(member.id, action.permissions);
+          return `${name}’s permissions were saved. They get them at their next sign-in.`;
         case "reset2fa":
           await resetTwoFactor(member.id);
           return `${name}’s two-step verification was reset. They set it up again at their next sign-in.`;
@@ -93,6 +112,7 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
     onSuccess: async (message, action) => {
       setPending(null);
       setDone(message);
+      setPermissionsState(null);
       reasonForm.reset({ reason: "" });
       await queryClient.invalidateQueries({ queryKey: teamKeys.all });
       if (action.kind === "remove") onClose();
@@ -103,6 +123,7 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
     setPending(null);
     setDone(null);
     setRole(undefined);
+    setPermissionsState(null);
     mutation.reset();
     reasonForm.reset({ reason: "" });
     onClose();
@@ -122,12 +143,20 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
   const canWriteUsers = can("users:write") && !isSelf;
   const canSuspend = canWriteUsers && (isSuperAdmin || !targetIsSuperAdmin);
   const shownRole = role ?? currentRole;
+  const savedPermissions = effectivePermissions(member.roles, customPermissionsOf(member));
+  const shownPermissions = permissions ?? savedPermissions;
+  const canChangePermissions = canChangeRoles && !targetIsSuperAdmin && !!currentRole;
 
   const confirmText: Record<Pending["kind"], { title: string; body: string; label: string; danger?: boolean }> = {
     role: {
       title: `Make ${name} ${pending?.kind === "role" ? ROLE_LABELS[pending.role] : ""}?`,
       body: "They’re signed out everywhere now, and get the new role’s permissions when they sign back in.",
       label: "Change role",
+    },
+    permissions: {
+      title: `Change what ${name} can do?`,
+      body: "They’re signed out everywhere now, and get the new permissions when they sign back in.",
+      label: "Save permissions",
     },
     reset2fa: {
       title: `Reset ${name}’s two-step verification?`,
@@ -163,7 +192,13 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
   const errorMessage = mutation.error?.message;
 
   return (
-    <Dialog open title={confirm ? confirm.title : `Manage ${name}`} busy={mutation.isPending} onClose={close}>
+    <Dialog
+      open
+      title={confirm ? confirm.title : `Manage ${name}`}
+      busy={mutation.isPending}
+      onClose={close}
+      className="w-[min(640px,calc(100vw-32px))]"
+    >
       {!confirm && (
         <div className="flex items-center gap-3 rounded-pw-md bg-admin-field px-3 py-2.5">
           <Avatar name={name} size={34} />
@@ -270,6 +305,35 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
               <span className="font-semibold">{currentRole ? ROLE_LABELS[currentRole] : "—"}</span>
             )}
           </Section>
+
+          {currentRole && (
+            <div className="flex flex-col gap-3 border-t border-pw-border-subtle pt-4">
+              <PermissionChecklist
+                value={shownPermissions}
+                onChange={setPermissionsState}
+                superAdmin={targetIsSuperAdmin}
+                readOnly={!canChangePermissions}
+                isRoleDefault={samePermissions(shownPermissions, ROLE_PERMISSIONS[currentRole])}
+                onResetToRole={() => setPermissionsState(new Set(ROLE_PERMISSIONS[currentRole]))}
+              />
+              {canChangePermissions && (
+                <div className="flex justify-end gap-2">
+                  {permissions && (
+                    <Button variant="ghost" onClick={() => setPermissionsState(null)}>
+                      Undo changes
+                    </Button>
+                  )}
+                  <Button
+                    variant="secondary"
+                    disabled={!permissions || permissions.size === 0 || samePermissions(permissions, savedPermissions)}
+                    onClick={() => permissions && setPending({ kind: "permissions", permissions: [...permissions] })}
+                  >
+                    Save permissions
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
 
           {isSuperAdmin && !isSelf && member.twoFactorEnabled && (
             <Section title="Two-step verification" body="For a lost or replaced phone.">

@@ -120,7 +120,7 @@ function dependency(name: string, report: Readiness | null, key: string): Health
   };
 }
 
-export function toHealth(result: { ok: boolean; data: Readiness | null } | undefined, failed: boolean): HealthCheck[] {
+function toHealth(result: { ok: boolean; data: Readiness | null } | undefined, failed: boolean): HealthCheck[] {
   if (failed || !result) {
     return [
       {

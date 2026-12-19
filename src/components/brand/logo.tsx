@@ -23,8 +23,7 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
   );
 }
 
-/** Wordmark with the panel tag: "Admin", or "Super admin" in lilac for the console. */
-export function AdminLogo({ inverse = true, superAdmin = false }: { inverse?: boolean; superAdmin?: boolean }) {
+export function AdminLogo({ inverse = true }: { inverse?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2">
       <LogoMark />
@@ -36,13 +35,8 @@ export function AdminLogo({ inverse = true, superAdmin = false }: { inverse?: bo
       >
         Pawly
       </span>
-      <span
-        className={cn(
-          "rounded-pw-xs px-1.5 py-px text-[11px] leading-4 font-semibold",
-          superAdmin ? "bg-pw-brand-lilac text-pw-brand-pine-ink" : "bg-pw-brand-marigold text-pw-brand-pine-ink",
-        )}
-      >
-        {superAdmin ? "Super admin" : "Admin"}
+      <span className="rounded-pw-xs bg-pw-brand-marigold px-1.5 py-px text-[11px] leading-4 font-semibold text-pw-brand-pine-ink">
+        Admin
       </span>
     </span>
   );

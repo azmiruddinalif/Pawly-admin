@@ -103,6 +103,87 @@ export function permissionsOf(roles: readonly string[]): Set<Permission> {
   return set;
 }
 
+export const isPermission = (p: string): p is Permission => (PERMISSIONS as readonly string[]).includes(p);
+
+/**
+ * What someone can do: a Super admin can do everything; anyone else gets the
+ * permissions a Super admin ticked for them (`custom`, when the API sends them)
+ * or, without those, their role's defaults.
+ */
+export function effectivePermissions(roles: readonly string[], custom?: readonly string[] | null): Set<Permission> {
+  if (roles.includes("SUPER_ADMIN")) return new Set(PERMISSIONS);
+  if (custom && roles.some(isStaffRole)) return new Set(custom.filter(isPermission));
+  return permissionsOf(roles);
+}
+
+/** The per-person permissions the API sent, if it sends them (added with the Super admin backend work). */
+export function customPermissionsOf(user: object): string[] | null {
+  const value = (user as { permissions?: unknown }).permissions;
+  return Array.isArray(value) ? value.filter((p): p is string => typeof p === "string") : null;
+}
+
+/* ---------- Permission checklist (adding and managing team members) ---------- */
+
+/** Every permission in plain words, grouped as the checklist shows them. */
+export const PERMISSION_GROUPS: { group: string; items: { permission: Permission; label: string }[] }[] = [
+  {
+    group: "People",
+    items: [
+      { permission: "users:read", label: "View pet parents and accounts" },
+      { permission: "users:write", label: "Suspend accounts and sign them out" },
+    ],
+  },
+  {
+    group: "Approvals",
+    items: [
+      { permission: "vets:read", label: "View vets" },
+      { permission: "vets:review", label: "Verify vets" },
+      { permission: "clinics:read", label: "View clinics" },
+      { permission: "clinics:review", label: "Approve clinics" },
+      { permission: "sellers:read", label: "View sellers" },
+      { permission: "sellers:review", label: "Approve sellers" },
+    ],
+  },
+  {
+    group: "Commerce",
+    items: [
+      { permission: "catalog:write", label: "Manage the catalogue and listings" },
+      { permission: "orders:read", label: "View orders" },
+      { permission: "orders:write", label: "Cancel and complete orders" },
+      { permission: "bookings:read", label: "View bookings and consults" },
+      { permission: "bookings:write", label: "Change bookings and consults" },
+      { permission: "reviews:moderate", label: "Remove or restore reviews" },
+    ],
+  },
+  {
+    group: "Money",
+    items: [
+      { permission: "payments:read", label: "View payments" },
+      { permission: "payments:refund", label: "Issue refunds" },
+      { permission: "payouts:manage", label: "Run payouts and set commissions" },
+      { permission: "subscriptions:manage", label: "Manage plans and subscriptions" },
+      { permission: "promotions:manage", label: "Manage promo codes" },
+    ],
+  },
+  {
+    group: "Engage and operate",
+    items: [
+      { permission: "content:write", label: "Edit content, notifications and campaigns" },
+      { permission: "support:handle", label: "Handle support tickets" },
+      { permission: "analytics:read", label: "View reports and analytics" },
+      { permission: "audit:read", label: "View the audit log" },
+      { permission: "settings:write", label: "Change app settings" },
+    ],
+  },
+];
+
+/** True when two permission lists hold the same permissions. */
+export function samePermissions(a: Iterable<Permission>, b: Iterable<Permission>) {
+  const x = new Set(a);
+  const y = new Set(b);
+  return x.size === y.size && [...x].every((p) => y.has(p));
+}
+
 /**
  * How much of a screen someone gets:
  * - `full`: can open it and act

@@ -10,8 +10,6 @@ import {
   Package,
   PawPrint,
   Settings,
-  KeyRound,
-  ShieldCheck,
   Stethoscope,
   Store,
   Tag,
@@ -29,8 +27,6 @@ export type NavItem = {
   /** Count of items waiting for people (shown as a badge). */
   badge?: number;
   badgeTone?: "care" | "neutral";
-  /** Active only on this exact path, not the paths under it. */
-  exact?: boolean;
 };
 
 export type NavSection = { label: string; items: NavItem[] };
@@ -83,41 +79,15 @@ export const navigation: NavSection[] = [
   },
 ];
 
-/** The Super admin console (/super-admin): a separate panel with its own sign-in. */
-export const superNavigation: NavSection[] = [
-  {
-    label: "Console",
-    items: [{ label: "Overview", href: "/super-admin", icon: LayoutGrid, exact: true }],
-  },
-  {
-    label: "Access",
-    items: [
-      { label: "Team", href: "/super-admin/team", icon: Users },
-      { label: "Permissions", href: "/super-admin/permissions", icon: KeyRound },
-      { label: "Sign-in and security", href: "/super-admin/security", icon: ShieldCheck },
-    ],
-  },
-  {
-    label: "Records",
-    items: [{ label: "Audit log", href: "/super-admin/audit-log", icon: List }],
-  },
-];
-
-export const isSuperConsolePath = (pathname: string) =>
-  pathname === "/super-admin" || pathname.startsWith("/super-admin/");
-
-export function isActive(item: NavItem, pathname: string) {
-  return pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`));
-}
-
 export const BrandIcon = PawPrint;
 
 /** Breadcrumb trail for a pathname, e.g. "/audit-log" → ["Operate", "Audit log"]. */
 export function breadcrumbsFor(pathname: string): string[] {
-  const inConsole = isSuperConsolePath(pathname);
-  for (const section of inConsole ? superNavigation : navigation) {
-    const item = section.items.find((i) => isActive(i, pathname));
-    if (item) return inConsole ? ["Super admin", item.label] : [section.label, item.label];
+  for (const section of navigation) {
+    const item = section.items.find(
+      (i) => pathname === i.href || pathname.startsWith(`${i.href}/`),
+    );
+    if (item) return [section.label, item.label];
   }
-  return [inConsole ? "Super admin" : "Overview"];
+  return ["Overview"];
 }

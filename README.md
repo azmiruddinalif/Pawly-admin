@@ -107,13 +107,6 @@ const logs = await unwrap(api.GET("/api/v1/admin/audit-logs", { params: { query:
   ones show a lock. The API checks every request, so the panel only hides what would be refused anyway.
 - **Team** (Settings): a Super admin adds an existing Pawly account by email and chooses a role, changes roles, resets
   2FA, or removes someone. Operations can deactivate, reactivate and sign people out. Every change is in the audit log.
-- **Super admin console** (`/super-admin`): a separate panel in the same app and theme, with its own sign-in
-  (`/super-admin/sign-in`, same password and 2FA steps, turns away every other role) and its own menu:
-  - Overview: team counts by role, what needs attention (one Super admin, no 2FA, low backup codes, lockouts, people
-    who never or rarely sign in), the last 7 days of role, money and lockout changes, and system health.
-  - Team: add people, change roles, reset 2FA, deactivate. Permissions: the read-only matrix of every permission per
-    role. Sign-in and security: sign-in rules, 2FA per person, sign-in events. Audit log.
-  - Both panels share one session; "Super admin console" and "Back to the admin panel" switch between them.
 
 ## Not in this story
 
