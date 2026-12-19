@@ -22,17 +22,19 @@ export const queryKeys = {
   readiness: ["health", "ready"] as const,
 };
 
+export async function fetchAuditLogs(filters: AuditLogFilters = {}): Promise<AuditLog[]> {
+  if (USE_SAMPLE_DATA) return sampleAuditLogs.slice(0, filters.limit ?? 500);
+  return unwrap(
+    api.GET("/api/v1/admin/audit-logs", {
+      params: { query: { limit: 500, ...filters } },
+    }),
+  );
+}
+
 export function auditLogsQuery(filters: AuditLogFilters = {}) {
   return queryOptions({
     queryKey: queryKeys.auditLogs(filters),
-    queryFn: async (): Promise<AuditLog[]> => {
-      if (USE_SAMPLE_DATA) return sampleAuditLogs.slice(0, filters.limit ?? 500);
-      return unwrap(
-        api.GET("/api/v1/admin/audit-logs", {
-          params: { query: { limit: 500, ...filters } },
-        }),
-      );
-    },
+    queryFn: () => fetchAuditLogs(filters),
   });
 }
 

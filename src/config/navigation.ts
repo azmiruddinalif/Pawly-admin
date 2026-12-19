@@ -27,8 +27,6 @@ export type NavItem = {
   /** Count of items waiting for people (shown as a badge). */
   badge?: number;
   badgeTone?: "care" | "neutral";
-  /** Shown with a lock: only some roles can open it. */
-  restricted?: boolean;
 };
 
 export type NavSection = { label: string; items: NavItem[] };
@@ -59,7 +57,7 @@ export const navigation: NavSection[] = [
     label: "Money",
     items: [
       { label: "Payments", href: "/payments", icon: CreditCard },
-      { label: "Payouts", href: "/payouts", icon: Wallet, restricted: true },
+      { label: "Payouts", href: "/payouts", icon: Wallet },
       { label: "Plans & promos", href: "/plans", icon: Ticket },
     ],
   },
@@ -76,7 +74,7 @@ export const navigation: NavSection[] = [
       { label: "Support", href: "/support", icon: LifeBuoy, badge: 7, badgeTone: "neutral" },
       { label: "Reports", href: "/reports", icon: BarChart3 },
       { label: "Audit log", href: "/audit-log", icon: List },
-      { label: "Settings", href: "/settings", icon: Settings, restricted: true },
+      { label: "Settings", href: "/settings", icon: Settings },
     ],
   },
 ];

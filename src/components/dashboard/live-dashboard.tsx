@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Compass } from "lucide-react";
+import { usePermissions } from "@/lib/auth/use-permissions";
 import { overviewQuery, readinessQuery, auditLogsQuery, type Overview, type Readiness } from "@/lib/api/queries";
 import type { HealthCheck, Kpi, Queue } from "@/lib/sample-data";
 import { KpiCard } from "./kpi-card";
@@ -157,9 +158,34 @@ function SkeletonCard({ className }: { className: string }) {
 
 /** Dashboard body backed by the Pawly API. */
 export function LiveDashboard({ checkedAt }: { checkedAt: React.ReactNode }) {
-  const overview = useQuery(overviewQuery());
+  const { can } = usePermissions();
+  const showNumbers = can("analytics:read");
+  const showActivity = can("audit:read");
+  const overview = useQuery({ ...overviewQuery(), enabled: showNumbers });
   const readiness = useQuery(readinessQuery());
-  const activity = useQuery(auditLogsQuery({ limit: 5 }));
+  const activity = useQuery({ ...auditLogsQuery({ limit: 5 }), enabled: showActivity });
+
+  if (!showNumbers) {
+    return (
+      <>
+        <section className="flex gap-3 rounded-pw-lg border border-pw-border-subtle bg-pw-bg-surface px-5 py-4 shadow-pw-1">
+          <Compass className="mt-0.5 size-5 shrink-0 text-pw-text-secondary" aria-hidden />
+          <div>
+            <h2 className="font-semibold">Your work is in the menu</h2>
+            <p className="mt-1 text-[14.5px] text-pw-text-secondary">
+              The menu shows the sections your role can use. Today&rsquo;s numbers are shown to roles with access to
+              reports.
+            </p>
+          </div>
+        </section>
+        {readiness.isPending ? (
+          <SkeletonCard className="h-[320px]" />
+        ) : (
+          <SystemHealth checks={toHealth(readiness.data, readiness.isError)} checkedAt={checkedAt} />
+        )}
+      </>
+    );
+  }
 
   return (
     <>
@@ -196,7 +222,7 @@ export function LiveDashboard({ checkedAt }: { checkedAt: React.ReactNode }) {
         )}
       </div>
 
-      {activity.error ? (
+      {!showActivity ? null : activity.error ? (
         <Problem>Couldn&rsquo;t load recent activity: {activity.error.message}</Problem>
       ) : activity.data ? (
         <RecentActivity logs={activity.data} />

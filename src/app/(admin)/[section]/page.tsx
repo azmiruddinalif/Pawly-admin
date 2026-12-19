@@ -8,7 +8,7 @@ function findItem(section: string) {
 }
 
 /** Sections with their own routes are left out (they have real pages). */
-const BUILT = new Set(["/dashboard", "/audit-log"]);
+const BUILT = new Set(["/dashboard", "/audit-log", "/settings"]);
 
 export function generateStaticParams() {
   return navigation
@@ -17,7 +17,10 @@ export function generateStaticParams() {
     .map((i) => ({ section: i.href.slice(1) }));
 }
 
+// Cached per section, so the title can be prerendered even for a section that isn't in
+// generateStaticParams (with Cache Components, params there are otherwise request-time data).
 export async function generateMetadata({ params }: PageProps<"/[section]">) {
+  "use cache";
   const { section } = await params;
   return { title: findItem(section)?.label ?? "Not found" };
 }

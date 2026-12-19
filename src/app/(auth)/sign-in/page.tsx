@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { List, Lock, ShieldCheck } from "lucide-react";
 import { AdminLogo } from "@/components/brand/logo";
 import { DhakaTime } from "@/components/dhaka-time";
+import { RequestAccess } from "./request-access";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -30,14 +32,15 @@ export default function SignInPage() {
       {/* Brand panel */}
       <aside className="relative hidden flex-col overflow-hidden bg-pw-brand-pine-ink px-10 py-8 text-pw-brand-frost lg:flex">
         <AdminLogo />
-        <div className="my-auto max-w-[380px]">
+        <div className="my-auto max-w-95">
           <h1 className="font-display text-[44px] leading-[1.05] font-extrabold tracking-[-0.03em] text-white">
             Run Pawly,
             <br />
             carefully.
           </h1>
           <p className="mt-4 text-[15px] leading-[22px] text-pw-brand-frost/85">
-            The web panel for Pawly&rsquo;s operations, finance, support and content teams.
+            The web panel for Pawly&rsquo;s operations, finance, support and
+            content teams.
           </p>
           <ul className="mt-6 flex flex-col gap-4">
             {promises.map(({ icon: Icon, title, body }) => (
@@ -46,14 +49,18 @@ export default function SignInPage() {
                   <Icon className="size-4" aria-hidden />
                 </span>
                 <span>
-                  <span className="block text-[14px] font-semibold text-white">{title}</span>
-                  <span className="block text-[13.5px] leading-5 text-pw-brand-frost/75">{body}</span>
+                  <span className="block text-[14px] font-semibold text-white">
+                    {title}
+                  </span>
+                  <span className="block text-[13.5px] leading-5 text-pw-brand-frost/75">
+                    {body}
+                  </span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative z-10 font-mono text-[11.5px] leading-[18px] text-pw-brand-mist/80">
+        <p className="relative z-10 font-mono text-[11.5px] leading-4.5 text-pw-brand-mist/80">
           admin.pawly.app · For Pawly staff only.
           <br />
           Access is monitored and logged.
@@ -61,7 +68,7 @@ export default function SignInPage() {
         {/* Decorative rings */}
         <svg
           aria-hidden
-          className="pointer-events-none absolute -right-24 -bottom-28 size-[420px] text-pw-brand-moss/40"
+          className="pointer-events-none absolute -right-24 -bottom-28 size-105 text-pw-brand-moss/40"
           viewBox="0 0 420 420"
           fill="none"
           stroke="currentColor"
@@ -75,11 +82,15 @@ export default function SignInPage() {
 
       {/* Form panel */}
       <main className="relative flex flex-col bg-admin-canvas px-4 py-6 sm:px-8">
-        <p className="text-right text-[13.5px] text-pw-text-secondary">
-          No account? <span className="font-semibold text-pw-text-primary">Ask a Super admin to invite you.</span>
-        </p>
-        <div className="flex flex-1 items-center justify-center py-10">
-          <SignInForm />
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 py-10">
+          <Suspense
+            fallback={
+              <div className="h-115 w-full max-w-105 animate-pulse rounded-pw-xl border border-pw-border-subtle bg-pw-bg-surface" />
+            }
+          >
+            <SignInForm />
+          </Suspense>
+          <RequestAccess />
         </div>
         <p className="text-center font-mono text-[11.5px] text-pw-text-secondary">
           Pawly Admin · <DhakaTime kind="date" /> · Dhaka (GMT+6)

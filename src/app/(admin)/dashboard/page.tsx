@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { BarChart3 } from "lucide-react";
-import Link from "next/link";
 import { AdminFirstName } from "@/components/dashboard/admin-first-name";
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import { LiveDashboard } from "@/components/dashboard/live-dashboard";
 import { NeedsPeople } from "@/components/dashboard/needs-people";
 import { PeriodSwitch } from "@/components/dashboard/period-switch";
+import { ReportsLink } from "@/components/dashboard/reports-link";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { SystemHealth } from "@/components/dashboard/system-health";
 import { DhakaTime } from "@/components/dhaka-time";
@@ -29,12 +28,7 @@ export default function DashboardPage() {
         <div className="flex items-center gap-3">
           {/* The overview API reports today only; other periods arrive with the reports API. */}
           {USE_SAMPLE_DATA && <PeriodSwitch />}
-          <Link
-            href="/reports"
-            className="inline-flex h-10 items-center gap-2 rounded-pw-sm border border-pw-border-subtle bg-pw-bg-surface px-4 text-[14px] font-semibold hover:bg-pw-bg-sunken"
-          >
-            <BarChart3 className="size-4" aria-hidden /> Full reports
-          </Link>
+          <ReportsLink />
         </div>
       </div>
 

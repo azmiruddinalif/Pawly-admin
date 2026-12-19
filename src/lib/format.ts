@@ -45,3 +45,20 @@ export function greeting(date = new Date()) {
   if (hour < 17) return "Good afternoon";
   return "Good evening";
 }
+
+/** A person's name for lists: display name, then username, then email. */
+export function personName(user: { displayName?: string | null; username?: string | null; email?: string | null }) {
+  return user.displayName?.trim() || user.username || user.email || "Unnamed account";
+}
+
+/** "Now", "Today 16:31", "Yesterday 09:12" or "3 Dec 14:05", in Dhaka time. */
+export function formatLastActive(iso: string | null | undefined, now = new Date()) {
+  if (!iso) return "Never signed in";
+  const then = new Date(iso);
+  if (now.getTime() - then.getTime() < 5 * 60_000) return "Now";
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
+  const yesterday = new Date(now.getTime() - 86_400_000);
+  if (day(then) === day(now)) return `Today ${formatTime(iso)}`;
+  if (day(then) === day(yesterday)) return `Yesterday ${formatTime(iso)}`;
+  return formatDateTime(iso);
+}

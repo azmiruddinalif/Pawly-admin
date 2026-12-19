@@ -242,5 +242,93 @@ export const currentAdmin = {
   firstName: "Sharmin",
   initials: "SA",
   email: "sharmin.akter@pawly.app",
-  role: "Operations",
+  role: "Super admin",
 };
+
+/* ---------- Team (Settings) ---------- */
+
+type AdminUser = import("@/lib/api/client").Schemas["AdminUserDto"];
+
+type PersonInput = Omit<AdminUser, "phone" | "city" | "deletionRequestedAt" | "lastSeenAt"> & { lastSeenAt?: string };
+const person = (u: PersonInput): AdminUser => ({ phone: null, city: null, deletionRequestedAt: null, lastSeenAt: null, ...u });
+
+const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+
+/** The prototype's team. `sample-admin` is the signed-in sample admin. */
+export const sampleStaff: AdminUser[] = [
+  person({
+    id: "sample-admin",
+    username: "sharmin",
+    displayName: "Sharmin Akter",
+    email: "sharmin.akter@pawly.app",
+    roles: ["PET_PARENT", "SUPER_ADMIN"],
+    isSuspended: false,
+    createdAt: "2026-01-04T04:00:00.000Z",
+    lastSeenAt: hoursAgo(0),
+    twoFactorEnabled: true,
+    twoFactorBackupCodesLeft: 9,
+  }),
+  person({
+    id: "sample-nabila",
+    username: "nabila",
+    displayName: "Nabila Islam",
+    email: "nabila.islam@pawly.app",
+    roles: ["PET_PARENT", "CONTENT"],
+    isSuspended: false,
+    createdAt: hoursAgo(72),
+    twoFactorEnabled: false,
+    twoFactorBackupCodesLeft: 0,
+  }),
+  person({
+    id: "sample-rakib",
+    username: "rakib",
+    displayName: "Rakib Ahmed",
+    email: "rakib.ahmed@pawly.app",
+    roles: ["PET_PARENT", "FINANCE"],
+    isSuspended: false,
+    createdAt: "2026-02-10T04:00:00.000Z",
+    lastSeenAt: hoursAgo(1.2),
+    twoFactorEnabled: true,
+    twoFactorBackupCodesLeft: 7,
+  }),
+  person({
+    id: "sample-mehedi",
+    username: "mehedi",
+    displayName: "Mehedi Hasan",
+    email: "mehedi.hasan@pawly.app",
+    roles: ["PET_PARENT", "OPS"],
+    isSuspended: false,
+    createdAt: "2026-02-11T04:00:00.000Z",
+    lastSeenAt: hoursAgo(0.1),
+    twoFactorEnabled: true,
+    twoFactorBackupCodesLeft: 8,
+  }),
+  person({
+    id: "sample-tanzila",
+    username: "tanzila",
+    displayName: "Tanzila Rahman",
+    email: "tanzila.rahman@pawly.app",
+    roles: ["PET_PARENT", "SUPPORT"],
+    isSuspended: false,
+    createdAt: "2026-03-01T04:00:00.000Z",
+    lastSeenAt: hoursAgo(0.7),
+    twoFactorEnabled: true,
+    twoFactorBackupCodesLeft: 10,
+  }),
+];
+
+/** Pet-parent accounts the sample "Add a team member" search can find. */
+export const samplePetParents: AdminUser[] = [
+  person({
+    id: "sample-farhana",
+    username: "farhana",
+    displayName: "Farhana Chowdhury",
+    email: "farhana.chowdhury@pawly.app",
+    roles: ["PET_PARENT"],
+    isSuspended: false,
+    createdAt: "2026-06-01T04:00:00.000Z",
+    lastSeenAt: hoursAgo(30),
+    twoFactorEnabled: false,
+    twoFactorBackupCodesLeft: 0,
+  }),
+];

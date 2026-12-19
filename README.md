@@ -53,10 +53,11 @@ Sign-in uses `POST /api/v1/auth/login`; the access and refresh tokens are kept i
 ```
 src/
   app/
-    (auth)/sign-in/        Sign-in against /auth/login (the 2FA step shows in sample mode only)
+    (auth)/sign-in/        Password (/auth/login), then 2FA: set-up with QR + backup codes, or a code (/auth/2fa/*)
     (admin)/layout.tsx     Layout shell: sidebar, top bar, breadcrumbs
     (admin)/dashboard/     KPIs and queues (analytics/overview), health (health/ready), recent activity (audit-logs)
-    (admin)/audit-log/     Reference use of the reusable data table
+    (admin)/audit-log/     Audit log: kinds of entry, person/action/object/date filters, entry details
+    (admin)/settings/      Team (add, change role, deactivate, reset 2FA, sign out), permission matrix, sign-in rules
     (admin)/[section]/     Placeholders for sections that arrive with their own stories
   components/
     shell/                 Sidebar, top bar, responsive drawer
@@ -64,8 +65,9 @@ src/
     ui/                    Button, Field/Input, Badge, Card, Avatar, OtpInput, ConfirmDialog
     dashboard/             Dashboard widgets
   config/navigation.ts     Sidebar sections, badges and breadcrumbs
+  config/permissions.ts    Role → permission table (mirrors the API), menu access, permission matrix
   lib/api/                 Typed client (`api`), token refresh, envelope unwrapping, query options
-  lib/auth/                Admin session (sessionStorage) and the signed-in admin
+  lib/auth/                Admin session (sessionStorage), permissions hook, idle/12-hour session timeout
   lib/validation/          Zod schemas
   styles/tokens/           Pawly design tokens (generated)
 ```
@@ -92,7 +94,24 @@ const logs = await unwrap(api.GET("/api/v1/admin/audit-logs", { params: { query:
 
 `unwrap` strips the backend's `{ success, message, data }` envelope and throws `ApiError` on failure. Wrap calls in `queryOptions` in `src/lib/api/queries.ts` so screens share cache keys.
 
+## Access control (KAN-173)
+
+- **Two-step verification** is required for every admin. The first sign-in sets it up (QR code or key, then 10 one-time
+  backup codes); later sign-ins ask for a code from the app or a backup code. Five wrong codes lock it for 30 minutes.
+  The API enforces this: staff tokens without a fresh code get `403 TWO_FACTOR_REQUIRED` on every admin route, and the
+  panel sends the admin back to the code step. Against an API from before KAN-173 (no `/auth/2fa`), sign-in falls back
+  to password only and the sidebar says "2FA not available".
+- **Sessions** end after 30 minutes without activity or 12 hours after signing in, with the reason shown on sign-in.
+- **Roles**: Super admin, Operations, Finance, Support, Content. `src/config/permissions.ts` mirrors the API's
+  `ROLE_PERMISSIONS`. Menu items a role can't use are hidden and their pages show "Your role can't open…"; read-only
+  ones show a lock. The API checks every request, so the panel only hides what would be refused anyway.
+- **Team** (Settings): a Super admin adds an existing Pawly account by email and chooses a role, changes roles, resets
+  2FA, or removes someone. Operations can deactivate, reactivate and sign people out. Every change is in the audit log.
+
 ## Not in this story
 
-- Two-step verification, per-role permissions on screens, and moving tokens to httpOnly cookies: **KAN-173**. The API has no admin 2FA endpoint yet, so the authenticator-code step from the design only appears in sample mode.
+- Moving tokens from sessionStorage to httpOnly cookies.
+- Editing permissions per role: roles are fixed in the API.
+- Locking sign-in after wrong passwords (the API rate-limits sign-in; wrong 2FA codes do lock).
+- The audit log is readable by Super admins only (`audit:read` in the API); the design also shows it to other roles.
 - CI/CD and Vercel staging/production on the admin subdomain: **KAN-245**.
