@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { isStaffRole, STAFF_ROLES, type Permission, type Role, type StaffRole } from "@/config/permissions";
+import { isStaffRole, STAFF_ROLES, type Role, type StaffRole } from "@/config/permissions";
 import { samplePetParents, sampleStaff } from "@/lib/sample-data";
 import { api, ApiError, unwrap, USE_SAMPLE_DATA, type Schemas } from "./client";
 
@@ -73,42 +73,6 @@ export async function setRoles(userId: string, roles: Role[]) {
     return sampleUpdate(userId, (u) => (u.roles = roles));
   }
   await unwrap(api.PUT("/api/v1/admin/users/{userId}/roles", { params: { path: { userId } }, body: { roles } }));
-}
-
-/** Thrown when the API has no per-person permissions yet (before the Super admin backend work ships). */
-export class PermissionsNotSupportedError extends Error {
-  constructor() {
-    super("Saving custom permissions needs the backend update. Until then they follow their role.");
-    this.name = "PermissionsNotSupportedError";
-  }
-}
-
-/**
- * Saves exactly what someone can do (`PUT /admin/users/{userId}/permissions`).
- * Not in the generated API types yet: the endpoint comes with the Super admin backend work.
- */
-export async function setPermissions(userId: string, permissions: Permission[]) {
-  if (USE_SAMPLE_DATA) {
-    await pause();
-    return sampleUpdate(userId, (u) => Object.assign(u, { permissions }));
-  }
-  const untyped = api as unknown as {
-    PUT(
-      path: string,
-      init: { params: { path: { userId: string } }; body: { permissions: Permission[] } },
-    ): Promise<{ data?: { data: unknown }; error?: unknown; response: Response }>;
-  };
-  try {
-    await unwrap(
-      untyped.PUT("/api/v1/admin/users/{userId}/permissions", {
-        params: { path: { userId } },
-        body: { permissions },
-      }),
-    );
-  } catch (e) {
-    if (e instanceof ApiError && (e.status === 404 || e.status === 405)) throw new PermissionsNotSupportedError();
-    throw e;
-  }
 }
 
 export async function suspendUser(userId: string, reason: string) {

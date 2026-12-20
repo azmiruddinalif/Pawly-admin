@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Crown, List, UserPlus } from "lucide-react";
+import { List, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -34,14 +34,6 @@ export function SettingsScreen() {
               className="inline-flex h-10 items-center gap-2 rounded-pw-sm border border-pw-brand-hairline-strong bg-pw-bg-surface px-4 text-[14px] font-semibold hover:bg-pw-bg-sunken"
             >
               <List className="size-4" aria-hidden /> Audit trail
-            </Link>
-          )}
-          {isSuperAdmin && (
-            <Link
-              href="/super-admin"
-              className="inline-flex h-10 items-center gap-2 rounded-pw-sm border border-pw-brand-hairline-strong bg-pw-bg-surface px-4 text-[14px] font-semibold hover:bg-pw-bg-sunken"
-            >
-              <Crown className="size-4 text-pw-brand-marigold" aria-hidden /> Super admin
             </Link>
           )}
           {isSuperAdmin && (

@@ -13,12 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import {
-  customPermissionsOf,
-  effectivePermissions,
   primaryStaffRole,
   ROLE_LABELS,
-  ROLE_PERMISSIONS,
-  samePermissions,
   STAFF_ROLES,
 } from "@/config/permissions";
 import type { AdminUser } from "@/lib/api/team";
@@ -32,8 +28,6 @@ type Row = {
   email: string;
   isYou: boolean;
   role: string;
-  /** A Super admin ticked different permissions from the role's defaults. */
-  customPermissions: boolean;
   twoFactor: string;
   backupCodesLeft: number;
   lastActive: string;
@@ -52,14 +46,6 @@ function toRow(user: AdminUser, myId: string | undefined): Row {
     email: user.email ?? user.username,
     isYou: user.id === myId,
     role: role ? ROLE_LABELS[role] : "—",
-    customPermissions:
-      !!role &&
-      role !== "SUPER_ADMIN" &&
-      customPermissionsOf(user) !== null &&
-      !samePermissions(
-        effectivePermissions(user.roles, customPermissionsOf(user)),
-        ROLE_PERMISSIONS[role],
-      ),
     // An API from before KAN-173 has no 2FA fields.
     twoFactor:
       user.twoFactorEnabled === undefined
@@ -117,15 +103,8 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
         filterFn: "equalsString",
         sortFn: (a, b) =>
           roleOrder(a.original.role) - roleOrder(b.original.role),
-        cell: ({ row, getValue }) => (
-          <span className="flex flex-wrap items-center gap-1.5">
-            <Badge tone={getValue() === "Super admin" ? "ai" : "neutral"}>
-              {getValue()}
-            </Badge>
-            {row.original.customPermissions && (
-              <Badge tone="care">Custom permissions</Badge>
-            )}
-          </span>
+        cell: ({ getValue }) => (
+          <Badge tone={getValue() === "Super admin" ? "ai" : "neutral"}>{getValue()}</Badge>
         ),
       },
       {

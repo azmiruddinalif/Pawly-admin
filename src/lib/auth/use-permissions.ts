@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { accessTo, customPermissionsOf, effectivePermissions, type Permission } from "@/config/permissions";
+import { accessTo, effectivePermissions, type Permission } from "@/config/permissions";
 import { USE_SAMPLE_DATA } from "@/lib/api/config";
 import { useSession } from "./use-session";
 
@@ -13,12 +13,10 @@ export function usePermissions() {
   const session = useSession();
   const roles = USE_SAMPLE_DATA ? SAMPLE_ROLES : (session?.user.roles ?? []);
   const key = roles.join(",");
-  const custom = session && !USE_SAMPLE_DATA ? customPermissionsOf(session.user) : null;
-  const customKey = custom ? custom.join(",") : null;
   const userId = USE_SAMPLE_DATA ? "sample-admin" : session?.user.id;
   return useMemo(() => {
     const list = key ? key.split(",") : [];
-    const permissions = effectivePermissions(list, customKey === null ? null : customKey.split(",").filter(Boolean));
+    const permissions = effectivePermissions(list);
     return {
       roles: list,
       userId,
@@ -26,5 +24,5 @@ export function usePermissions() {
       can: (p: Permission) => permissions.has(p),
       access: (pathname: string) => accessTo(pathname, permissions),
     };
-  }, [key, customKey, userId]);
+  }, [key, userId]);
 }

@@ -17,7 +17,6 @@ import {
   Users,
   Wallet,
   Building2,
-  Crown,
   type LucideIcon,
 } from "lucide-react";
 
@@ -28,8 +27,6 @@ export type NavItem = {
   /** Count of items waiting for people (shown as a badge). */
   badge?: number;
   badgeTone?: "care" | "neutral";
-  /** Shown only to Super admins. */
-  superAdminOnly?: boolean;
 };
 
 export type NavSection = { label: string; items: NavItem[] };
@@ -78,7 +75,6 @@ export const navigation: NavSection[] = [
       { label: "Reports", href: "/reports", icon: BarChart3 },
       { label: "Audit log", href: "/audit-log", icon: List },
       { label: "Settings", href: "/settings", icon: Settings },
-      { label: "Super admin", href: "/super-admin", icon: Crown, superAdminOnly: true },
     ],
   },
 ];

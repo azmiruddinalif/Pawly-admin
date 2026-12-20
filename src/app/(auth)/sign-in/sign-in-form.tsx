@@ -37,10 +37,10 @@ const ENDED: Record<string, string> = {
 };
 
 /** Where to go after signing in: the page that sent the admin here, if any. */
-function safeNext(next: string | null, fallback: string) {
+function safeNext(next: string | null) {
   return next && next.startsWith("/") && !next.startsWith("//")
     ? next
-    : fallback;
+    : "/dashboard";
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -49,19 +49,16 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Admin sign-in: email and password (`POST /auth/login`), then two-step
  * verification. Admins without 2FA set it up here on their first sign-in.
  */
-export function SignInForm({ superAdmin = false }: { superAdmin?: boolean }) {
+export function SignInForm() {
   const params = useSearchParams();
-  const next = safeNext(
-    params.get("next"),
-    superAdmin ? "/super-admin" : "/dashboard",
-  );
+  const next = safeNext(params.get("next"));
   const ended = ENDED[params.get("reason") ?? ""];
   return (
     <div className="w-full max-w-105 rounded-pw-xl border border-pw-border-subtle bg-pw-bg-surface p-7 shadow-pw-2">
       {USE_SAMPLE_DATA ? (
-        <SampleFlow next={next} superAdmin={superAdmin} />
+        <SampleFlow next={next} />
       ) : (
-        <LiveFlow next={next} ended={ended} superAdmin={superAdmin} />
+        <LiveFlow next={next} ended={ended} />
       )}
     </div>
   );
@@ -78,15 +75,7 @@ function Working({ children }: { children: React.ReactNode }) {
   );
 }
 
-function LiveFlow({
-  next,
-  ended,
-  superAdmin,
-}: {
-  next: string;
-  ended?: string;
-  superAdmin: boolean;
-}) {
+function LiveFlow({ next, ended }: { next: string; ended?: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const session = useSession();
@@ -173,7 +162,7 @@ function LiveFlow({
     );
   if (complete) return <Working>Signing you in…</Working>;
   if (!session)
-    return <CredentialsStep notice={notice ?? ended} superAdmin={superAdmin} />;
+    return <CredentialsStep notice={notice ?? ended} />;
 
   const email = session.user.email ?? session.user.username ?? "Your account";
   if (status.isPending || status.data === null)
@@ -224,17 +213,11 @@ function LiveFlow({
 }
 
 /** The prototype's two steps, with no API: any code works. */
-function SampleFlow({
-  next,
-  superAdmin,
-}: {
-  next: string;
-  superAdmin: boolean;
-}) {
+function SampleFlow({ next }: { next: string }) {
   const router = useRouter();
   const [email, setEmail] = useState<string | null>(null);
   if (email === null)
-    return <CredentialsStep onSampleDone={setEmail} superAdmin={superAdmin} />;
+    return <CredentialsStep onSampleDone={setEmail} />;
   return (
     <CodeStep
       email={email}
@@ -247,10 +230,7 @@ function SampleFlow({
   );
 }
 
-async function signIn(
-  values: Credentials,
-  superAdmin: boolean,
-): Promise<string | null> {
+async function signIn(values: Credentials): Promise<string | null> {
   let result;
   try {
     result = await api.POST("/api/v1/auth/login", {
@@ -274,15 +254,10 @@ async function signIn(
     );
   }
   const session = sessionFromTokens(data.data, data.data.user);
-  if (!isAdminUser(session.user) && !superAdmin) {
+  if (!isAdminUser(session.user)) {
     setSession(session);
     await signOut();
-    return "This account doesn’t have admin access. Use Request access below to ask a Super admin.";
-  }
-  if (superAdmin && !session.user.roles.includes("SUPER_ADMIN")) {
-    setSession(session);
-    await signOut();
-    return "This account isn’t a Super admin. Staff sign in on the regular sign-in page.";
+    return "This account doesn’t have admin access.";
   }
   setSession(session);
   return null;
@@ -291,11 +266,9 @@ async function signIn(
 function CredentialsStep({
   notice,
   onSampleDone,
-  superAdmin = false,
 }: {
   notice?: string | null;
   onSampleDone?: (email: string) => void;
-  superAdmin?: boolean;
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const {
@@ -321,19 +294,17 @@ function CredentialsStep({
           return;
         }
         // On success the session appears and the flow moves to step 2 by itself.
-        const problem = await signIn(values, superAdmin);
+        const problem = await signIn(values);
         if (problem) setError("root", { message: problem });
       })}
       className="flex flex-col"
     >
       <p className="eyebrow">Step 1 of 2</p>
       <h1 className="mt-1 font-display text-[30px] leading-9 font-bold tracking-[-0.02em]">
-        {superAdmin ? "Super admin sign-in" : "Sign in"}
+        Sign in
       </h1>
       <p className="mt-2 text-[15px] leading-5.5 text-pw-text-secondary">
-        {superAdmin
-          ? "Only for Pawly’s Super admins (3 at most). Other staff use the regular sign-in."
-          : "Use the email on your Pawly account."}
+        Use the email on your Pawly account.
       </p>
 
       {notice && !errors.root && (

@@ -32,8 +32,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!USE_SAMPLE_DATA && !isComplete(getSession())) {
-      const signInPage = pathname.startsWith("/super-admin") ? "/super-admin/sign-in" : "/sign-in";
-      router.replace(`${signInPage}?next=${encodeURIComponent(pathname)}`);
+      router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
     }
   }, [session, pathname, router]);
 
