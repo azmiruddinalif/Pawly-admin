@@ -56,7 +56,7 @@ export function ConfirmDialog({
         <h2 id="confirm-title" className="font-display text-[22px] leading-7 font-bold tracking-[-0.015em]">
           {title}
         </h2>
-        <div className="text-[15px] leading-[22px] text-pw-text-secondary">{description}</div>
+        <div className="text-[15px] leading-5.5 text-pw-text-secondary">{description}</div>
         <div className="mt-3 flex justify-end gap-2">
           <Button variant="secondary" onClick={onCancel} disabled={loading}>
             {cancelLabel}

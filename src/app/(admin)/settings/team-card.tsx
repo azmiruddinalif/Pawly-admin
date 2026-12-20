@@ -1,9 +1,13 @@
 "use client";
 
 import type { UseQueryResult } from "@tanstack/react-query";
-import { AlertCircle, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AlertCircle, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
-import { DataTable, type DataTableColumn, type DataTableFilter } from "@/components/data-table/data-table";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableFilter,
+} from "@/components/data-table/data-table";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,7 +41,8 @@ type Row = {
   status: "Active" | "Deactivated";
 };
 
-const roleOrder = (label: string) => STAFF_ROLES.findIndex((r) => ROLE_LABELS[r] === label);
+const roleOrder = (label: string) =>
+  STAFF_ROLES.findIndex((r) => ROLE_LABELS[r] === label);
 
 function toRow(user: AdminUser, myId: string | undefined): Row {
   const role = primaryStaffRole(user.roles);
@@ -51,9 +56,17 @@ function toRow(user: AdminUser, myId: string | undefined): Row {
       !!role &&
       role !== "SUPER_ADMIN" &&
       customPermissionsOf(user) !== null &&
-      !samePermissions(effectivePermissions(user.roles, customPermissionsOf(user)), ROLE_PERMISSIONS[role]),
+      !samePermissions(
+        effectivePermissions(user.roles, customPermissionsOf(user)),
+        ROLE_PERMISSIONS[role],
+      ),
     // An API from before KAN-173 has no 2FA fields.
-    twoFactor: user.twoFactorEnabled === undefined ? "Not available" : user.twoFactorEnabled ? "On" : "Not set up",
+    twoFactor:
+      user.twoFactorEnabled === undefined
+        ? "Not available"
+        : user.twoFactorEnabled
+          ? "On"
+          : "Email",
     backupCodesLeft: user.twoFactorBackupCodesLeft ?? 0,
     lastActive: user.id === myId ? "Now" : formatLastActive(user.lastSeenAt),
     lastSeenAt: user.lastSeenAt ?? "",
@@ -68,11 +81,14 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
     () =>
       (team.data ?? [])
         .map((u) => toRow(u, userId))
-        .sort((a, b) => Number(b.isYou) - Number(a.isYou) || roleOrder(a.role) - roleOrder(b.role)),
+        .sort(
+          (a, b) =>
+            Number(b.isYou) - Number(a.isYou) ||
+            roleOrder(a.role) - roleOrder(b.role),
+        ),
     [team.data, userId],
   );
   const active = rows.filter((r) => r.status === "Active").length;
-  const noTwoFactor = rows.filter((r) => r.status === "Active" && r.twoFactor === "Not set up").length;
 
   const columns = useMemo<DataTableColumn<Row>[]>(
     () => [
@@ -87,7 +103,9 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
                 {row.original.name}
                 {row.original.isYou && <Badge tone="care">You</Badge>}
               </span>
-              <span className="block font-mono text-[12px] text-pw-text-secondary">{row.original.email}</span>
+              <span className="block font-mono text-[12px] text-pw-text-secondary">
+                {row.original.email}
+              </span>
             </span>
           </span>
         ),
@@ -97,11 +115,16 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
         accessorKey: "role",
         header: "Role",
         filterFn: "equalsString",
-        sortFn: (a, b) => roleOrder(a.original.role) - roleOrder(b.original.role),
+        sortFn: (a, b) =>
+          roleOrder(a.original.role) - roleOrder(b.original.role),
         cell: ({ row, getValue }) => (
           <span className="flex flex-wrap items-center gap-1.5">
-            <Badge tone={getValue() === "Super admin" ? "ai" : "neutral"}>{getValue()}</Badge>
-            {row.original.customPermissions && <Badge tone="care">Custom permissions</Badge>}
+            <Badge tone={getValue() === "Super admin" ? "ai" : "neutral"}>
+              {getValue()}
+            </Badge>
+            {row.original.customPermissions && (
+              <Badge tone="care">Custom permissions</Badge>
+            )}
           </span>
         ),
       },
@@ -113,7 +136,11 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
           row.original.twoFactor === "On" ? (
             <span className="leading-tight">
               <span className="flex items-center gap-1.5 whitespace-nowrap">
-                <ShieldCheck className="size-4 text-pw-accent-success" aria-hidden /> On · authenticator
+                <ShieldCheck
+                  className="size-4 text-pw-accent-success"
+                  aria-hidden
+                />{" "}
+                On · authenticator
               </span>
               <span
                 className={
@@ -122,22 +149,32 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
                     : "block text-[12.5px] text-pw-text-secondary"
                 }
               >
-                {row.original.backupCodesLeft} backup {row.original.backupCodesLeft === 1 ? "code" : "codes"} left
+                {row.original.backupCodesLeft} backup{" "}
+                {row.original.backupCodesLeft === 1 ? "code" : "codes"} left
               </span>
             </span>
           ) : row.original.twoFactor === "Not available" ? (
-            <span className="whitespace-nowrap text-pw-text-secondary">Not available yet</span>
+            <span className="whitespace-nowrap text-pw-text-secondary">
+              Not available yet
+            </span>
           ) : (
-            <span className="flex items-center gap-1.5 whitespace-nowrap text-pw-text-secondary">
-              <ShieldAlert className="size-4" aria-hidden /> Sets it up at next sign-in
+            <span className="flex items-center gap-1.5 whitespace-nowrap">
+              <ShieldCheck
+                className="size-4 text-pw-accent-success"
+                aria-hidden
+              />{" "}
+              On · code by email
             </span>
           ),
       },
       {
         accessorKey: "lastActive",
         header: "Last active",
-        sortFn: (a, b) => a.original.lastSeenAt.localeCompare(b.original.lastSeenAt),
-        cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue()}</span>,
+        sortFn: (a, b) =>
+          a.original.lastSeenAt.localeCompare(b.original.lastSeenAt),
+        cell: ({ getValue }) => (
+          <span className="whitespace-nowrap">{getValue()}</span>
+        ),
       },
       {
         accessorKey: "status",
@@ -174,7 +211,10 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
     {
       columnId: "role",
       label: "Roles",
-      options: STAFF_ROLES.map((r) => ({ value: ROLE_LABELS[r], label: ROLE_LABELS[r] })),
+      options: STAFF_ROLES.map((r) => ({
+        value: ROLE_LABELS[r],
+        label: ROLE_LABELS[r],
+      })),
     },
     {
       columnId: "status",
@@ -192,7 +232,7 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
         title="Team"
         meta={
           team.data
-            ? `${active} active ${active === 1 ? "member" : "members"}${noTwoFactor ? ` · ${noTwoFactor} without 2FA yet` : ""}`
+            ? `${active} active ${active === 1 ? "member" : "members"}`
             : undefined
         }
       />
@@ -203,8 +243,15 @@ export function TeamCard({ team }: { team: UseQueryResult<AdminUser[]> }) {
             className="flex flex-wrap items-center gap-3 rounded-pw-md bg-pw-danger-soft px-4 py-3 text-[14px] text-pw-text-danger"
           >
             <AlertCircle className="size-4 shrink-0" aria-hidden />
-            <span className="flex-1">Couldn&rsquo;t load the team: {team.error.message}</span>
-            <Button variant="secondary" size="sm" onClick={() => team.refetch()} loading={team.isRefetching}>
+            <span className="flex-1">
+              Couldn&rsquo;t load the team: {team.error.message}
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => team.refetch()}
+              loading={team.isRefetching}
+            >
               Retry
             </Button>
           </div>
