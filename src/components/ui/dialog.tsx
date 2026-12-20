@@ -51,7 +51,7 @@ export function Dialog({ open, title, description, busy, onClose, className, chi
                 {title}
               </h2>
               {description && (
-                <div className="mt-1 text-[14.5px] leading-[22px] text-pw-text-secondary">{description}</div>
+                <div className="mt-1 text-[14.5px] leading-5.5 text-pw-text-secondary">{description}</div>
               )}
             </div>
             <button

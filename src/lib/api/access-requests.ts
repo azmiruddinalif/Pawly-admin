@@ -23,7 +23,7 @@ export type AccessRequest = {
   reason: string;
   status: AccessRequestStatus;
   /** True when a Pawly account with this email already exists. */
-  hasAccount?: boolean;
+  accountExists?: boolean;
   createdAt: string;
   reviewedAt?: string | null;
 };
@@ -71,7 +71,7 @@ const sampleRequests: AccessRequest[] = [
     requestedRole: "SUPPORT",
     reason: "Joining the support team on Sunday, will handle refund tickets.",
     status: "PENDING",
-    hasAccount: true,
+    accountExists: true,
     createdAt: new Date(Date.now() - 3 * 3600_000).toISOString(),
   },
 ];
@@ -85,7 +85,7 @@ export async function requestAccess(input: NewAccessRequest): Promise<void> {
       ...input,
       id: `ar_sample_${Date.now()}`,
       status: "PENDING",
-      hasAccount: false,
+      accountExists: false,
       createdAt: new Date().toISOString(),
     });
     return;

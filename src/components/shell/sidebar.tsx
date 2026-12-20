@@ -36,12 +36,15 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const router = useRouter();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const admin = useCurrentAdmin();
-  const { access, can } = usePermissions();
+  const { access, can, isSuperAdmin } = usePermissions();
   const session = useSession();
   // Queue counts come from analytics; roles without it just don't get badges.
   const { data: overview } = useQuery({ ...overviewQuery(), enabled: !USE_SAMPLE_DATA && can("analytics:read") });
   const sections = navigation
-    .map((section) => ({ ...section, items: section.items.filter((item) => access(item.href) !== "none") }))
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => (item.superAdminOnly ? isSuperAdmin : access(item.href) !== "none")),
+    }))
     .filter((section) => section.items.length > 0);
   const twoFactorNote = USE_SAMPLE_DATA
     ? " · 2FA on"
@@ -59,7 +62,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </Link>
       </div>
 
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3 [scrollbar-width:thin] [scrollbar-color:var(--color-pw-brand-pine-line)_transparent]">
+      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-3 scrollbar-thin [scrollbar-color:var(--color-pw-brand-pine-line)_transparent]">
         {sections.map((section) => (
           <div key={section.label} className="mt-2.5 first:mt-0">
             <p className="px-3 pb-1 font-mono text-[10.5px] tracking-[0.12em] text-pw-brand-mist/80 uppercase">
@@ -132,7 +135,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           description={
             USE_SAMPLE_DATA
               ? "You’ll need your password and a 6-digit code to sign in again."
-              : "You’ll need your password and a code from your authenticator app to sign in again."
+              : "You’ll need your password and a code we email you to sign in again."
           }
           confirmLabel="Sign out"
           onCancel={() => setConfirmSignOut(false)}

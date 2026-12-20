@@ -131,7 +131,7 @@ export function SuperAdminCard({ team }: { team: AdminUser[] | undefined }) {
                         <p className="flex flex-wrap items-center gap-1.5 font-semibold">
                           {r.fullName}
                           <Badge>asks for {ROLE_LABELS[r.requestedRole]}</Badge>
-                          {r.hasAccount === false && <Badge tone="ai">No Pawly account yet</Badge>}
+                          {r.accountExists === false && <Badge tone="ai">No Pawly account yet</Badge>}
                         </p>
                         <p className="font-mono text-[12.5px] text-pw-text-secondary">
                           {r.email} · {formatLastActive(r.createdAt)}

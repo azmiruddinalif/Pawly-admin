@@ -249,8 +249,17 @@ export const currentAdmin = {
 
 type AdminUser = import("@/lib/api/client").Schemas["AdminUserDto"];
 
-type PersonInput = Omit<AdminUser, "phone" | "city" | "deletionRequestedAt" | "lastSeenAt"> & { lastSeenAt?: string };
-const person = (u: PersonInput): AdminUser => ({ phone: null, city: null, deletionRequestedAt: null, lastSeenAt: null, ...u });
+type PersonInput = Omit<AdminUser, "phone" | "city" | "deletionRequestedAt" | "lastSeenAt" | "permissions"> & {
+  lastSeenAt?: string;
+};
+const person = (u: PersonInput): AdminUser => ({
+  phone: null,
+  city: null,
+  deletionRequestedAt: null,
+  lastSeenAt: null,
+  permissions: null,
+  ...u,
+});
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 

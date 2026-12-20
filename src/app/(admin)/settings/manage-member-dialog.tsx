@@ -56,7 +56,7 @@ const reasonSchema = z.object({
 function Section({ title, body, children }: { title: string; body: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-pw-border-subtle pt-4">
-      <div className="min-w-[220px] flex-1">
+      <div className="min-w-55 flex-1">
         <p className="font-semibold">{title}</p>
         <p className="text-[13.5px] leading-5 text-pw-text-secondary">{body}</p>
       </div>
@@ -160,7 +160,7 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
     },
     reset2fa: {
       title: `Reset ${name}’s two-step verification?`,
-      body: "Their authenticator app and backup codes stop working, and they’re signed out. They set it up again at their next sign-in. Check it’s really them first.",
+      body: "Their authenticator app and backup codes stop working, and they’re signed out. They sign in with a code sent to their email. Check it’s really them first.",
       label: "Reset 2FA",
       danger: true,
     },
@@ -177,7 +177,7 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
     },
     reactivate: {
       title: `Reactivate ${name}?`,
-      body: "They can sign in again with their password and authenticator app.",
+      body: "They can sign in again with their password and a code sent to their email.",
       label: "Reactivate",
     },
     remove: {
@@ -238,7 +238,7 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
           }}
           className="flex flex-col gap-4"
         >
-          <p className="text-[15px] leading-[22px] text-pw-text-secondary">{confirm.body}</p>
+          <p className="text-[15px] leading-5.5 text-pw-text-secondary">{confirm.body}</p>
           {pending.kind === "deactivate" && (
             <Field
               label="Reason"
@@ -251,7 +251,7 @@ export function ManageMemberDialog({ member, onClose }: { member: AdminUser | nu
                   {...reasonForm.register("reason")}
                   rows={3}
                   placeholder="e.g. Left Pawly on 18 December"
-                  className="w-full rounded-pw-md border border-pw-brand-hairline-strong/70 bg-admin-field px-4 py-3 text-[15px] placeholder:text-pw-brand-stone focus:border-pw-border-focus focus:outline-none aria-[invalid=true]:border-pw-danger"
+                  className="w-full rounded-pw-md border border-pw-brand-hairline-strong/70 bg-admin-field px-4 py-3 text-[15px] placeholder:text-pw-brand-stone focus:border-pw-border-focus focus:outline-none aria-invalid:border-pw-danger"
                 />
               )}
             </Field>

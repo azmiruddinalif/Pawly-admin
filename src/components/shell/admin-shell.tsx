@@ -13,7 +13,7 @@ import { NoAccess } from "./no-access";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
-/** Signed in with a password and, where the API supports it, an authenticator code. */
+/** Signed in with a password and, where the API supports it, a code from email or an authenticator app. */
 const isComplete = (s: AdminSession | null) => s !== null && s.twoFactor !== "pending";
 
 /**
@@ -32,7 +32,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!USE_SAMPLE_DATA && !isComplete(getSession())) {
-      router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
+      const signInPage = pathname.startsWith("/super-admin") ? "/super-admin/sign-in" : "/sign-in";
+      router.replace(`${signInPage}?next=${encodeURIComponent(pathname)}`);
     }
   }, [session, pathname, router]);
 
