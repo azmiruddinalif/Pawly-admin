@@ -13,25 +13,19 @@ import { Field, Input } from "@/components/ui/field";
 import {
   primaryStaffRole,
   ROLE_LABELS,
-  ROLE_PERMISSIONS,
   ROLE_SUMMARIES,
-  samePermissions,
   STAFF_ROLES,
-  type Permission,
   type StaffRole,
 } from "@/config/permissions";
 import {
   findAccounts,
-  PermissionsNotSupportedError,
   rolesWith,
-  setPermissions,
   setRoles,
   teamKeys,
   type AdminUser,
 } from "@/lib/api/team";
 import { cn } from "@/lib/cn";
 import { personName } from "@/lib/format";
-import { PermissionChecklist } from "./permission-checklist";
 
 const emailSchema = z.object({
   email: z.string().trim().min(1, "Enter their email").pipe(z.email("Enter a valid email address")),
@@ -47,23 +41,13 @@ export function AddMemberDialog({ open, onClose }: { open: boolean; onClose: () 
   const queryClient = useQueryClient();
   const [found, setFound] = useState<Found | null>(null);
   const [role, setRole] = useState<StaffRole | null>(null);
-  const [permissions, setPermissionsState] = useState<Set<Permission>>(new Set());
   const [added, setAdded] = useState<string | null>(null);
   const form = useForm<{ email: string }>({ resolver: zodResolver(emailSchema), defaultValues: { email: "" } });
 
   const add = useMutation({
-    mutationFn: async ({ user, role, permissions }: { user: AdminUser; role: StaffRole; permissions: Permission[] }) => {
+    mutationFn: async ({ user, role }: { user: AdminUser; role: StaffRole }) => {
       await setRoles(user.id, rolesWith(user, role));
-      let message = `${personName(user)} joined the team as ${ROLE_LABELS[role]}. They set up two-step verification the first time they sign in to Pawly Admin.`;
-      if (role !== "SUPER_ADMIN" && !samePermissions(permissions, ROLE_PERMISSIONS[role])) {
-        try {
-          await setPermissions(user.id, permissions);
-        } catch (e) {
-          if (!(e instanceof PermissionsNotSupportedError)) throw e;
-          message += ` ${e.message}`;
-        }
-      }
-      return message;
+      return `${personName(user)} joined the team as ${ROLE_LABELS[role]}. Each time they sign in, we email them a 6-digit code to finish signing in.`;
     },
     onSuccess: async (message) => {
       setAdded(message);
@@ -74,7 +58,6 @@ export function AddMemberDialog({ open, onClose }: { open: boolean; onClose: () 
   function close() {
     setFound(null);
     setRole(null);
-    setPermissionsState(new Set());
     setAdded(null);
     add.reset();
     form.reset({ email: "" });
@@ -187,10 +170,7 @@ export function AddMemberDialog({ open, onClose }: { open: boolean; onClose: () 
                         name="role"
                         value={r}
                         checked={role === r}
-                        onChange={() => {
-                          setRole(r);
-                          setPermissionsState(new Set(ROLE_PERMISSIONS[r]));
-                        }}
+                        onChange={() => setRole(r)}
                         className="mt-1 accent-pw-brand-pine"
                       />
                       <span className="leading-tight">
@@ -200,16 +180,6 @@ export function AddMemberDialog({ open, onClose }: { open: boolean; onClose: () 
                     </label>
                   ))}
                 </fieldset>
-              )}
-
-              {!existingRole && !user.isSuspended && role && (
-                <PermissionChecklist
-                  value={permissions}
-                  onChange={setPermissionsState}
-                  superAdmin={role === "SUPER_ADMIN"}
-                  isRoleDefault={samePermissions(permissions, ROLE_PERMISSIONS[role])}
-                  onResetToRole={() => setPermissionsState(new Set(ROLE_PERMISSIONS[role]))}
-                />
               )}
 
               {add.error && (
@@ -228,8 +198,10 @@ export function AddMemberDialog({ open, onClose }: { open: boolean; onClose: () 
                     Cancel
                   </Button>
                   <Button
-                    disabled={!role || (role !== "SUPER_ADMIN" && permissions.size === 0)}
-                    loading={add.isPending} onClick={() => role && add.mutate({ user, role, permissions: [...permissions] })}>
+                    disabled={!role}
+                    loading={add.isPending}
+                    onClick={() => role && add.mutate({ user, role })}
+                  >
                     Add to team
                   </Button>
                 </div>

@@ -249,7 +249,7 @@ export const currentAdmin = {
 
 type AdminUser = import("@/lib/api/client").Schemas["AdminUserDto"];
 
-type PersonInput = Omit<AdminUser, "phone" | "city" | "deletionRequestedAt" | "lastSeenAt" | "permissions"> & {
+type PersonInput = Omit<AdminUser, "phone" | "city" | "deletionRequestedAt" | "lastSeenAt"> & {
   lastSeenAt?: string;
 };
 const person = (u: PersonInput): AdminUser => ({
@@ -257,7 +257,6 @@ const person = (u: PersonInput): AdminUser => ({
   city: null,
   deletionRequestedAt: null,
   lastSeenAt: null,
-  permissions: null,
   ...u,
 });
 

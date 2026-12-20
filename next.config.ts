@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
     // The API can take up to a minute to wake up on Render's free tier.
     proxyTimeout: 90_000,
   },
+  // The Super admin pages were removed: old links and emails land on Settings or the sign-in.
+  async redirects() {
+    return [
+      { source: "/super-admin/sign-in", destination: "/sign-in", permanent: false },
+      { source: "/super-admin/:path*", destination: "/settings", permanent: false },
+    ];
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
   },

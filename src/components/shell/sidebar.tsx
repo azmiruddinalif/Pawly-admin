@@ -36,14 +36,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const router = useRouter();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const admin = useCurrentAdmin();
-  const { access, can, isSuperAdmin } = usePermissions();
+  const { access, can } = usePermissions();
   const session = useSession();
   // Queue counts come from analytics; roles without it just don't get badges.
   const { data: overview } = useQuery({ ...overviewQuery(), enabled: !USE_SAMPLE_DATA && can("analytics:read") });
   const sections = navigation
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => (item.superAdminOnly ? isSuperAdmin : access(item.href) !== "none")),
+      items: section.items.filter((item) => access(item.href) !== "none"),
     }))
     .filter((section) => section.items.length > 0);
   const twoFactorNote = USE_SAMPLE_DATA

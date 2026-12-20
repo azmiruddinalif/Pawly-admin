@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { RequestAccess } from "./request-access";
 import { SignInForm } from "./sign-in-form";
 import { SignInLayout, staffPromises } from "./sign-in-layout";
 
@@ -27,13 +25,6 @@ export default function SignInPage() {
       }
     >
       <SignInForm />
-      <RequestAccess />
-      <Link
-        href="/super-admin/sign-in"
-        className="text-[13.5px] font-semibold text-pw-text-link underline-offset-4 hover:underline"
-      >
-        Super admin sign-in
-      </Link>
     </SignInLayout>
   );
 }

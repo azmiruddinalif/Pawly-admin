@@ -4002,11 +4002,7 @@ export interface paths {
         /** Search users by name, username, email or phone */
         get: operations["PlatformAdminController_listUsers_v1"];
         put?: never;
-        /**
-         * Create a staff account (super admin only)
-         * @description A verified account with roles [PET_PARENT, role], a household and a trial, like sign-up. The Super admin passes the first password to the person; it is never logged.
-         */
-        post: operations["StaffAdminController_createStaff_v1"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4038,28 +4034,8 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Set roles (staff roles: super admin only; signs the user out everywhere) */
+        /** Set roles (staff roles: admin only; signs the user out everywhere) */
         put: operations["PlatformAdminController_setRoles_v1"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/users/{userId}/permissions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Tick what a staff member may do (super admin only; signs the user out everywhere)
-         * @description Replaces the role defaults for this person. Sending exactly the role defaults clears the custom ticks (permissions becomes null). Changing their roles also clears them.
-         */
-        put: operations["PlatformAdminController_setPermissions_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4128,7 +4104,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Reset two-step verification (super admin only; signs the user out everywhere)
+         * Reset two-step verification (admin only; signs the user out everywhere)
          * @description For a lost phone: the person sets up an authenticator app again at their next sign-in.
          */
         post: operations["PlatformAdminController_resetTwoFactor_v1"];
@@ -4585,100 +4561,6 @@ export interface paths {
         put?: never;
         /** Recompute daily analytics metrics for a date */
         post: operations["PlatformAdminController_recompute_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/access-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ask for admin panel access (from the sign-in page)
-         * @description Always answers 202 with the same message, whether or not anything was stored, so it cannot be used to find accounts. Super admins get an email at most once a day per pending request. SUPER_ADMIN cannot be requested.
-         */
-        post: operations["AccessRequestsController_create_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/super-admins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Super admins and free slots (super admin only)
-         * @description The default Super admin (SUPER_ADMIN_EMAIL) comes first and has isDefault: true.
-         */
-        get: operations["StaffAdminController_listSuperAdmins_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/access-requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Access requests (super admin only; pending by default) */
-        get: operations["StaffAdminController_listAccessRequests_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/access-requests/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Approve an access request (super admin only)
-         * @description An existing account gets the role (and is signed out everywhere). Otherwise a verified account without a password is created and the person gets a set-password link (valid 72 hours) by email. Either way they get an approval email with the sign-in link. A password is never emailed.
-         */
-        post: operations["StaffAdminController_approve_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/access-requests/{id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject an access request (super admin only; emails the person politely) */
-        post: operations["StaffAdminController_reject_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5235,8 +5117,6 @@ export interface components {
              * @description Set while an account deletion request is pending (cancelled by signing in again)
              */
             deletionRequestedAt: string | null;
-            /** @description Staff only: admin permissions a Super admin ticked; null = the role defaults */
-            permissions: string[] | null;
             /** Format: date-time */
             createdAt: string;
         };
@@ -8632,8 +8512,6 @@ export interface components {
         };
         AdminUserDto: {
             roles: ("PET_PARENT" | "VET" | "CLINIC_STAFF" | "SELLER" | "SUPER_ADMIN" | "OPS" | "SUPPORT" | "FINANCE" | "CONTENT")[];
-            /** @description Permissions a Super admin ticked for this person; null = the role defaults */
-            permissions: ("users:read" | "users:write" | "vets:read" | "vets:review" | "clinics:read" | "clinics:review" | "sellers:read" | "sellers:review" | "catalog:write" | "orders:read" | "orders:write" | "bookings:read" | "bookings:write" | "payments:read" | "payments:refund" | "payouts:manage" | "subscriptions:manage" | "promotions:manage" | "content:write" | "reviews:moderate" | "support:handle" | "settings:write" | "analytics:read" | "audit:read")[] | null;
             id: string;
             username: string;
             displayName: string | null;
@@ -8659,8 +8537,6 @@ export interface components {
         };
         AdminUserDetailDto: {
             roles: ("PET_PARENT" | "VET" | "CLINIC_STAFF" | "SELLER" | "SUPER_ADMIN" | "OPS" | "SUPPORT" | "FINANCE" | "CONTENT")[];
-            /** @description Permissions a Super admin ticked for this person; null = the role defaults */
-            permissions: ("users:read" | "users:write" | "vets:read" | "vets:review" | "clinics:read" | "clinics:review" | "sellers:read" | "sellers:review" | "catalog:write" | "orders:read" | "orders:write" | "bookings:read" | "bookings:write" | "payments:read" | "payments:refund" | "payouts:manage" | "subscriptions:manage" | "promotions:manage" | "content:write" | "reviews:moderate" | "support:handle" | "settings:write" | "analytics:read" | "audit:read")[] | null;
             id: string;
             username: string;
             displayName: string | null;
@@ -8703,16 +8579,6 @@ export interface components {
         };
         UpdateRolesDto: {
             roles: ("PET_PARENT" | "VET" | "CLINIC_STAFF" | "SELLER" | "SUPER_ADMIN" | "OPS" | "SUPPORT" | "FINANCE" | "CONTENT")[];
-        };
-        UpdatePermissionsDto: {
-            /**
-             * @description Exactly what this person may do; at least one. The same list as the role defaults is stored as null
-             * @example [
-             *       "users:read",
-             *       "support:handle"
-             *     ]
-             */
-            permissions: ("users:read" | "users:write" | "vets:read" | "vets:review" | "clinics:read" | "clinics:review" | "sellers:read" | "sellers:review" | "catalog:write" | "orders:read" | "orders:write" | "bookings:read" | "bookings:write" | "payments:read" | "payments:refund" | "payouts:manage" | "subscriptions:manage" | "promotions:manage" | "content:write" | "reviews:moderate" | "support:handle" | "settings:write" | "analytics:read" | "audit:read")[];
         };
         SuspendUserDto: {
             /** @example Fraudulent chargebacks */
@@ -9054,112 +8920,6 @@ export interface components {
              * @example 2026-12-06
              */
             date: string;
-        };
-        CreateAccessRequestDto: {
-            /**
-             * @example SUPPORT
-             * @enum {string}
-             */
-            requestedRole: "OPS" | "SUPPORT" | "FINANCE" | "CONTENT";
-            /**
-             * Format: email
-             * @example rafi@pawly.com.bd
-             */
-            email: string;
-            /** @example Rafi Ahmed */
-            fullName: string;
-            /**
-             * @description Why they need access (max 500 characters)
-             * @example I handle customer support tickets.
-             */
-            reason: string;
-            /** @description Token from the captcha widget. Optional only when the server runs with CAPTCHA_PROVIDER=none */
-            captchaToken?: string;
-        };
-        CreateStaffUserDto: {
-            /**
-             * @example OPS
-             * @enum {string}
-             */
-            role: "SUPER_ADMIN" | "OPS" | "SUPPORT" | "FINANCE" | "CONTENT";
-            /**
-             * Format: email
-             * @example rafi@pawly.com.bd
-             */
-            email: string;
-            /** @example Rafi Ahmed */
-            displayName: string;
-            /**
-             * @description Their first password; they can change it later. 8+ characters with a letter and a number
-             * @example S3cret-pass
-             */
-            password: string;
-        };
-        SuperAdminDto: {
-            id: string;
-            email: string | null;
-            displayName: string | null;
-            /** @description The default Super admin (SUPER_ADMIN_EMAIL): cannot be demoted, suspended or reset */
-            isDefault: boolean;
-            isSuspended: boolean;
-            /** @description An authenticator app is set up */
-            twoFactorEnabled: boolean;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        SuperAdminListDto: {
-            items: components["schemas"]["SuperAdminDto"][];
-            /**
-             * @description Most Super admins allowed at once
-             * @example 3
-             */
-            limit: number;
-            /**
-             * @description Super admins that can still be added
-             * @example 1
-             */
-            remaining: number;
-        };
-        AccessRequestDto: {
-            /** @enum {string} */
-            requestedRole: "OPS" | "SUPPORT" | "FINANCE" | "CONTENT";
-            /** @enum {string} */
-            status: "PENDING" | "APPROVED" | "REJECTED";
-            id: string;
-            email: string;
-            fullName: string;
-            reason: string;
-            /** @description A Pawly account with this email already exists */
-            accountExists: boolean;
-            /** @description The account, if one exists or was created on approval */
-            userId: string | null;
-            reviewedByUserId: string | null;
-            /** Format: date-time */
-            reviewedAt: string | null;
-            rejectionReason: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        AccessRequestListDto: {
-            items: components["schemas"]["AccessRequestDto"][];
-            /** @description Matches before paging */
-            total: number;
-        };
-        ApproveAccessRequestDto: {
-            /**
-             * @description Defaults to the requested role. SUPER_ADMIN obeys the limit of 3
-             * @enum {string}
-             */
-            role?: "SUPER_ADMIN" | "OPS" | "SUPPORT" | "FINANCE" | "CONTENT";
-        };
-        RejectAccessRequestDto: {
-            /**
-             * @description Shown to the person in the rejection email
-             * @example We are not adding finance staff right now.
-             */
-            reason?: string;
         };
     };
     responses: never;
@@ -19877,72 +19637,6 @@ export interface operations {
             };
         };
     };
-    StaffAdminController_createStaff_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateStaffUserDto"];
-            };
-        };
-        responses: {
-            /** @description The new account (same as GET /admin/users/:userId) */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example true */
-                        success: boolean;
-                        /** @example Staff account created */
-                        message: string;
-                        data: components["schemas"]["AdminUserDetailDto"];
-                    };
-                };
-            };
-            /** @description VALIDATION_ERROR */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description FORBIDDEN: requires users:write */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description EMAIL_TAKEN (give the existing account a role instead) or SUPER_ADMIN_LIMIT (Pawly allows at most 3 Super admins) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
     PlatformAdminController_getUser_v1: {
         parameters: {
             query?: never;
@@ -20011,83 +19705,11 @@ export interface operations {
                 };
             };
             /**
-             * @description SUPER_ADMIN_ONLY (staff roles) or PROTECTED_SUPER_ADMIN (removing the default Super admin's role)
+             * @description ADMIN_ONLY (staff roles)
              *
              *     FORBIDDEN: requires users:write
              */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description SUPER_ADMIN_LIMIT: Pawly allows at most 3 Super admins. Remove one first. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    PlatformAdminController_setPermissions_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePermissionsDto"];
-            };
-        };
-        responses: {
-            /** @description User with the new permissions */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example true */
-                        success: boolean;
-                        /** @example Permissions updated */
-                        message: string;
-                        data: components["schemas"]["AdminUserDetailDto"];
-                    };
-                };
-            };
-            /** @description VALIDATION_ERROR (unknown or no permissions), SUPER_ADMIN_HAS_ALL (the target is a Super admin) or NOT_STAFF (the target has no staff role) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /**
-             * @description SUPER_ADMIN_ONLY, PROTECTED_SUPER_ADMIN (the default Super admin) or TWO_FACTOR_REQUIRED
-             *
-             *     FORBIDDEN: requires users:write
-             */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description USER_NOT_FOUND */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20128,7 +19750,7 @@ export interface operations {
                 };
             };
             /**
-             * @description SUPER_ADMIN_ONLY (suspending a Super admin) or PROTECTED_SUPER_ADMIN (the default Super admin)
+             * @description ADMIN_ONLY (suspending the admin)
              *
              *     FORBIDDEN: requires users:write
              */
@@ -20235,7 +19857,7 @@ export interface operations {
                 };
             };
             /**
-             * @description SUPER_ADMIN_ONLY or PROTECTED_SUPER_ADMIN (only the default Super admin can reset their own)
+             * @description ADMIN_ONLY
              *
              *     FORBIDDEN: requires users:write
              */
@@ -21619,285 +21241,6 @@ export interface operations {
             };
             /** @description FORBIDDEN: requires analytics:read */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    AccessRequestsController_create_v1: {
-        parameters: {
-            query?: never;
-            header: {
-                "user-agent": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateAccessRequestDto"];
-            };
-        };
-        responses: {
-            /** @description Received */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example true */
-                        success: boolean;
-                        /** @example If this can be approved, a Super admin will get back to you by email. */
-                        message: string;
-                        /** @example null */
-                        data: Record<string, unknown> | null;
-                    };
-                };
-            };
-            /** @description VALIDATION_ERROR or CAPTCHA_FAILED */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description Too many requests from this IP address */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    StaffAdminController_listSuperAdmins_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Super admins, the limit (3) and how many can still be added */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example true */
-                        success: boolean;
-                        /** @example Super admins retrieved */
-                        message: string;
-                        data: components["schemas"]["SuperAdminListDto"];
-                    };
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description FORBIDDEN: requires users:read */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    StaffAdminController_listAccessRequests_v1: {
-        parameters: {
-            query?: {
-                status?: "PENDING" | "APPROVED" | "REJECTED";
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Newest first, with total before paging */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example true */
-                        success: boolean;
-                        /** @example Access requests retrieved */
-                        message: string;
-                        data: components["schemas"]["AccessRequestListDto"];
-                    };
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description FORBIDDEN: requires users:read */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    StaffAdminController_approve_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApproveAccessRequestDto"];
-            };
-        };
-        responses: {
-            /** @description The approved request */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example true */
-                        success: boolean;
-                        /** @example Access request approved */
-                        message: string;
-                        data: components["schemas"]["AccessRequestDto"];
-                    };
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description FORBIDDEN: requires users:write */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description ACCESS_REQUEST_NOT_FOUND */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description REQUEST_NOT_PENDING (already approved or rejected), SUPER_ADMIN_LIMIT or ACCOUNT_DELETED */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-        };
-    };
-    StaffAdminController_reject_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RejectAccessRequestDto"];
-            };
-        };
-        responses: {
-            /** @description The rejected request */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example true */
-                        success: boolean;
-                        /** @example Access request rejected */
-                        message: string;
-                        data: components["schemas"]["AccessRequestDto"];
-                    };
-                };
-            };
-            /** @description Missing or invalid access token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description FORBIDDEN: requires users:write */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description ACCESS_REQUEST_NOT_FOUND */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponseDto"];
-                };
-            };
-            /** @description REQUEST_NOT_PENDING (already approved or rejected) */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
