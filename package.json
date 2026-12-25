@@ -3,8 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/repo-guard.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/repo-guard.mjs",
     "build": "next build",
+    "prestart": "node scripts/repo-guard.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
